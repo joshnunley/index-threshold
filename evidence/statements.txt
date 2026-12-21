@@ -1,0 +1,163 @@
+RateCut.broadcast_iff {I : Type} [Fintype I] {G : RateCut.Game I} {r : ℝ} : RateCut.Broadcast G r ↔ RateCut.Possible G r
+RateCut.contract {I D : Type} {G : RateCut.Game I} {P : RateCut.Game D} {r k e : ℝ} [Fintype I] [Fintype D] {ι : I → D}
+  (inj : Function.Injective ι) {T : Set D} (dis : Disjoint T (Set.range ι)) (hk : 0 ≤ k) (he : 0 < e) (he' : e ≤ 1)
+  (w : ∀ (b : RateCut.Box D r), b.Meets P → RateCut.Payload G k e ι T b) : RateCut.Possible P r → RateCut.Possible G k
+RateCut.Clones.equiv {I : Type} [Fintype I] {G : RateCut.Game I} {k : ℕ} (hg : RateCut.Proper G) :
+  RateCut.Broadcast (RateCut.Clones.game G k) (↑k + 1) ↔ RateCut.Broadcast G (↑k + 1)
+RateCut.Clones.frame {I : Type} [Finite I] (G : RateCut.Game I) (k : ℕ) :
+  RateCut.Framed (RateCut.Clones.game G k) (k + 1)
+RateCut.Half.down {I : Type} [Fintype I] {n : ℕ} {G : RateCut.Game I} :
+  RateCut.Broadcast (RateCut.Half.Want G n) (RateCut.Half.price n) → RateCut.Broadcast G (RateCut.Half.before n)
+RateCut.Half.lift {I : Type} [Fintype I] {n : ℕ} {G : RateCut.Game I} (fr : RateCut.Framed G (2 * (n + 2))) {r : ℝ}
+  (p : RateCut.Broadcast G r) : RateCut.Broadcast (RateCut.Half.Want G n) (1 + r / 2)
+RateCut.Board.sixToThree_iff (G : RateCut.Board) : G.sixToThree.atMost 3 ↔ G.atMost 6
+RateCut.Board.integer_iff (G : RateCut.Board) (a b n : ℕ) (hb : 0 < b) :
+  (G.integer a b n).atMost (3 + ↑n) ↔ G.atMost (↑a / ↑b)
+RateCut.Board.integer_low (G : RateCut.Board) {r : ℝ} (a b n : ℕ) (p : (G.integer a b n).atMost r) : 3 + ↑n ≤ r
+Threshold.aligned_iff {I : Type} {G : RateCut.Game I} [Fintype I] (full : RateCut.Proper G) :
+  RateCut.Broadcast G 2 ↔ Threshold.Aligned G
+Threshold.below_iff {I : Type} [Fintype I] {G : RateCut.Game I} {r : ℝ} (full : RateCut.Proper G) (hr : r < 2) :
+  RateCut.Broadcast G r ↔ 0 ≤ r ∧ (Nonempty I → 1 ≤ r) ∧ Threshold.Clear G
+RateCut.Fraction.penny {a b : ℕ} (ha : 0 < a) (hab : a < b) (hco : a.Coprime b) : RateCut.Fraction.Cap a b 1
+RateCut.Fraction.Pattern.certificate {a b c : ℕ} {r : ℝ} (G : RateCut.Fraction.Pattern) (P : RateCut.Fraction.Cap a b c)
+  (f : RateCut.Box (G.Wire P.toTest) r) (hs : 0 ≤ RateCut.Fraction.slack a b r)
+  (h : f.Meets (G.attach P.toTest).board.game) :
+  RateCut.Fraction.Satisfies G a b c (RateCut.Fraction.pull f (G.basic P.toTest))
+RateCut.Fraction.Site.down {a n : ℕ} {G : RateCut.Graph} {P : RateCut.Fraction.Cap a (n + 1) 1} (hn : 0 < n)
+  (h : Nonempty G.D) (p : (RateCut.Fraction.Site.fraction G n P).atMost (RateCut.Fraction.rate a (n + 1))) :
+  G.atMost (↑a + 2)
+RateCut.Fraction.Site.low {a n : ℕ} {r : ℝ} {G : RateCut.Graph} {P : RateCut.Fraction.Cap a (n + 1) 1} (hn : 0 < n)
+  (h : Nonempty G.D) (p : (RateCut.Fraction.Site.fraction G n P).atMost r) : RateCut.Fraction.rate a (n + 1) ≤ r
+RateCut.Fraction.Layout.up {a n : ℕ} {G H : RateCut.Graph} (L : RateCut.Fraction.Layout G H.miss n)
+  (p : G.atMost (↑a + 2)) : H.atMost (RateCut.Fraction.rate a (n + 1))
+Threshold.Repair.tolerance {e k s : ℝ} (he : 0 < e) (hk : 0 ≤ k) (hs : k < s) :
+  ∃ δ, 0 < δ ∧ 2 * δ < e ∧ δ * (1 + 2 * s) ≤ (s - k) * e
+Threshold.Repair.cost {I K V : Type} [Fintype I] [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+  {G : RateCut.Game I} {e k δ s : ℝ} (U : I → Submodule K V) {t : ℕ} (pt : 0 < t) (ps : 0 ≤ s) (gap : 2 * δ < e)
+  (price : δ * (1 + 2 * s) ≤ (s - k) * e) (size : ↑(Module.finrank K V) ≤ (k * e + δ) * ↑t)
+  (width : ∀ (i : I), (e - δ) * ↑t ≤ ↑(Module.finrank K ↥(U i)))
+  (loss : ∀ (i : I), ∑ J ∈ Threshold.Repair.requests G i, ↑(Module.finrank K ↥(U i ⊓ J.toFinset.sup U)) ≤ δ * ↑t) :
+  ∃ w F, 0 < w ∧ RateCut.Valid G ⇑F ∧ ↑(Module.finrank K V) / ↑w ≤ s
+RateCut.Fraction.Site.up {a n : ℕ} {G : RateCut.Graph} {P : RateCut.Fraction.Cap a (n + 1) 1} (hn : 0 < n)
+  (h : Nonempty G.D) (hf : RateCut.Framed (RateCut.single G.miss) (a + 2)) (p : G.atMost (↑a + 2)) :
+  (RateCut.Fraction.Site.fraction G n P).atMost (RateCut.Fraction.rate a (n + 1))
+RateCut.Board.interior_iff (G : RateCut.Board) {a n : ℕ} (m b : ℕ) (hb : 0 < b) (ha : 0 < a) (hab : a < n + 1)
+  (hc : a.Coprime (n + 1)) : (G.interior m b ha hab hc).atMost (RateCut.Fraction.rate a (n + 1)) ↔ G.atMost (↑m / ↑b)
+RateCut.Graph.shift_iff (G : RateCut.Graph) {r : ℝ} (j : ℕ) : (G.shift j).atMost r ↔ G.atMost (r - ↑j)
+RateCut.Board.universal_iff (G : RateCut.Board) {u v : ℕ} (m b : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) : (G.universal m b u v hc).atMost (RateCut.Goal.value u v) ↔ G.atMost (↑m / ↑b)
+RateCut.Board.universal_low (G : RateCut.Board) {u v : ℕ} {r : ℝ} (m b : ℕ) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) (p : (G.universal m b u v hc).atMost r) : RateCut.Goal.value u v ≤ r
+def RateCut.Valid : {I Q C : Type} → RateCut.Game I → ((I → Q) → C) → Prop :=
+fun {I Q C} G F =>
+  ∀ (i : I) (J : Set I),
+    i ∉ J → G i J → ∀ (x y : I → Q), F x = F y → RateCut.look (insert i J)ᶜ x = RateCut.look (insert i J)ᶜ y → x i = y i
+def RateCut.Broadcast : {I : Type} → RateCut.Game I → ℝ → Prop :=
+fun {I} G r =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∃ Q B x x_1 F, 1 < Fintype.card Q ∧ RateCut.Valid G F ∧ RateCut.vol (Fintype.card Q) (Fintype.card B) ≤ r + ε
+def RateCut.Possible : {I : Type} → [Fintype I] → RateCut.Game I → ℝ → Prop :=
+fun {I} [Fintype I] G r =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∃ Q x s,
+        1 < Fintype.card Q ∧
+          s.Nonempty ∧ RateCut.Store G s ∧ ↑(Fintype.card I) - r ≤ RateCut.vol (Fintype.card Q) s.card + ε
+structure RateCut.Payload {I D : Type} {r : ℝ} (G : RateCut.Game I) (k e : ℝ) (ι : I → D) (T : Set D)
+  (b : RateCut.Box D r) : Prop
+number of parameters: 9
+fields:
+  RateCut.Payload.total : b.g (T ∪ Set.range ι) ≤ b.g T + e * k
+  RateCut.Payload.inc : ∀ (i : I) (J : Set I), i ∉ J → G i J → b.g (insert (ι i) (T ∪ ι '' J)) ≥ b.g (T ∪ ι '' J) + e
+constructor:
+  RateCut.Payload.mk {I D : Type} {r : ℝ} {G : RateCut.Game I} {k e : ℝ} {ι : I → D} {T : Set D} {b : RateCut.Box D r}
+    (total : b.g (T ∪ Set.range ι) ≤ b.g T + e * k)
+    (inc : ∀ (i : I) (J : Set I), i ∉ J → G i J → b.g (insert (ι i) (T ∪ ι '' J)) ≥ b.g (T ∪ ι '' J) + e) :
+    RateCut.Payload G k e ι T b
+def RateCut.Framed : {I : Type} → RateCut.Game I → ℕ → Prop :=
+fun {I} G k =>
+  ∀ (i : I),
+    ∃ S,
+      i ∈ S ∧
+        S.ncard = k ∧
+          ∀ {A B : Type} {F : (I → A) → B}, RateCut.Valid G F → ∀ {x y : I → A}, F x = F y → RateCut.Apart S x y → x = y
+structure RateCut.Graph : Type 1
+number of parameters: 0
+fields:
+  RateCut.Graph.D : Type
+  RateCut.Graph.fin : Fintype self.D
+  RateCut.Graph.miss : self.D → Set self.D
+  RateCut.Graph.loop : ∀ (i : self.D), i ∉ self.miss i
+constructor:
+  RateCut.Graph.mk (D : Type) [fin : Fintype D] (miss : D → Set D) (loop : ∀ (i : D), i ∉ miss i) : RateCut.Graph
+def RateCut.Graph.atMost : RateCut.Graph → ℝ → Prop :=
+fun H => RateCut.Broadcast (RateCut.single H.miss)
+structure RateCut.Board : Type 1
+number of parameters: 0
+fields:
+  RateCut.Board.D : Type
+  RateCut.Board.fin : Fintype self.D
+  RateCut.Board.game : RateCut.Game self.D
+  RateCut.Board.ok : RateCut.Proper self.game
+constructor:
+  RateCut.Board.mk (D : Type) [fin : Fintype D] (game : RateCut.Game D) (ok : RateCut.Proper game) : RateCut.Board
+def RateCut.Board.atMost : RateCut.Board → ℝ → Prop :=
+fun G => RateCut.Broadcast G.game
+def RateCut.Board.integer : RateCut.Board → ℕ → ℕ → ℕ → RateCut.Graph :=
+fun G a b n => ((G.core a b).pad n).unicast (n + 2)
+structure RateCut.Fraction.Cap (a b c : ℕ) : Type 1
+number of parameters: 3
+parents:
+  RateCut.Fraction.Cap.toTest : RateCut.Fraction.Test
+fields:
+  RateCut.Fraction.Test.D : Type
+  RateCut.Fraction.Test.fin : Fintype self.D
+  RateCut.Fraction.Test.rule : Prop → (self.D → Prop) → self.D → Prop
+  RateCut.Fraction.Test.mono : ∀ {s t : Prop} {u v : self.D → Prop} (i : self.D),
+      (s → t) → (∀ (j : self.D), u j → v j) → self.rule s u i → self.rule t v i
+  RateCut.Fraction.Test.clear : ∀ {s : Prop} {u : self.D → Prop} (i : self.D),
+      ¬s → (∀ (j : self.D), u j → j = i) → ¬self.rule s u i
+  RateCut.Fraction.Cap.low : ∀ {V : Type} {r : ℝ} (f : RateCut.Box V r) (S : Set V) (u : self.D → V),
+      0 ≤ RateCut.Fraction.slack a b r → self.Sat f S u → ↑b * f.g S + RateCut.Fraction.slack a b r ≤ ↑b + ↑c
+  RateCut.Fraction.Cap.high : ∀ {W : Type} [Finite W] (T : Set W),
+      2 * b + a ≤ Nat.card W → T.ncard ≤ b + c → ∃ v, self.Fits b T v
+constructor:
+  RateCut.Fraction.Cap.mk {a b c : ℕ} (toTest : RateCut.Fraction.Test)
+    (low :
+      ∀ {V : Type} {r : ℝ} (f : RateCut.Box V r) (S : Set V) (u : toTest.D → V),
+        0 ≤ RateCut.Fraction.slack a b r → toTest.Sat f S u → ↑b * f.g S + RateCut.Fraction.slack a b r ≤ ↑b + ↑c)
+    (high : ∀ {W : Type} [Finite W] (T : Set W), 2 * b + a ≤ Nat.card W → T.ncard ≤ b + c → ∃ v, toTest.Fits b T v) :
+    RateCut.Fraction.Cap a b c
+field notation resolution order:
+  RateCut.Fraction.Cap, RateCut.Fraction.Test
+def RateCut.Fraction.Site.fraction : {a : ℕ} →
+  RateCut.Graph → (n : ℕ) → RateCut.Fraction.Cap a (n + 1) 1 → RateCut.Graph :=
+fun {a} G n P => (RateCut.Fraction.Site.scheme G n).attach P.toTest
+structure RateCut.Fraction.Layout {V : Type} (G : RateCut.Graph) (t : V → Set V) (n : ℕ) : Type
+number of parameters: 4
+fields:
+  RateCut.Fraction.Layout.col : V → Set (RateCut.Fraction.Axis G.D n)
+  RateCut.Fraction.Layout.width : ∀ (i : V), (self.col i).ncard = n + 1
+  RateCut.Fraction.Layout.route : ∀ (i : V), RateCut.Fraction.Route G t self.col i
+constructor:
+  RateCut.Fraction.Layout.mk {V : Type} {G : RateCut.Graph} {t : V → Set V} {n : ℕ}
+    (col : V → Set (RateCut.Fraction.Axis G.D n)) (width : ∀ (i : V), (col i).ncard = n + 1)
+    (route : ∀ (i : V), RateCut.Fraction.Route G t col i) : RateCut.Fraction.Layout G t n
+def Threshold.Aligned : {I : Type} → RateCut.Game I → Prop :=
+fun {I} G => ∃ c, Threshold.Paint G c
+def Threshold.Paint : {I K : Type} → RateCut.Game I → (I → K) → Prop :=
+fun {I K} G c => ∀ (i : I) (J : Set I), i ∉ J → G i J → (∀ j ∈ J, ∀ k ∈ J, c j = c k) ∧ ∀ j ∈ J, c i ≠ c j
+def Threshold.Clear : {I : Type} → RateCut.Game I → Prop :=
+fun {I} G => ∀ (i : I) (J : Set I), i ∉ J → G i J → J = ∅
+def Threshold.Repair.requests : {I : Type} → [Fintype I] → RateCut.Game I → I → Finset (Set I) :=
+fun {I} [Fintype I] G i => {J | i ∉ J ∧ G i J}
+def RateCut.Board.interior : RateCut.Board →
+  {a n : ℕ} → ℕ → ℕ → 0 < a → a < n + 1 → a.Coprime (n + 1) → RateCut.Graph :=
+fun G {a n} m b ha hab hc => RateCut.Fraction.Site.fraction (G.integer m b (a - 1)) n (RateCut.Fraction.penny ha hab hc)
+def RateCut.Goal.value : ℕ → ℕ → ℝ :=
+fun u v => ↑u / ↑(v + 1)
+def RateCut.Board.universal : RateCut.Board → ℕ → ℕ → (u v : ℕ) → u.Coprime (v + 1) → RateCut.Graph :=
+fun G m b u v hc =>
+  if h : RateCut.Goal.rem u v = 0 then G.integer m b (RateCut.Goal.part u v - 3)
+  else (G.interior m b ⋯ ⋯ ⋯).shift (RateCut.Goal.part u v - 2)

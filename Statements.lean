@@ -1,0 +1,50 @@
+import Threshold.RateUniversal
+import Threshold.Small
+import Threshold.Prices
+
+/-! Exact theorem statements and the operational definitions they use. -/
+
+#check RateCut.broadcast_iff
+#check RateCut.contract
+#check RateCut.Clones.equiv
+#check RateCut.Clones.frame
+#check RateCut.Half.down
+#check RateCut.Half.lift
+#check RateCut.Board.sixToThree_iff
+#check RateCut.Board.integer_iff
+#check RateCut.Board.integer_low
+#check Threshold.aligned_iff
+#check Threshold.below_iff
+#check RateCut.Fraction.penny
+#check RateCut.Fraction.Pattern.certificate
+#check RateCut.Fraction.Site.down
+#check RateCut.Fraction.Site.low
+#check RateCut.Fraction.Layout.up
+#check Threshold.Repair.tolerance
+#check Threshold.Repair.cost
+#check RateCut.Fraction.Site.up
+#check RateCut.Board.interior_iff
+#check RateCut.Graph.shift_iff
+#check RateCut.Board.universal_iff
+#check RateCut.Board.universal_low
+
+#print RateCut.Valid
+#print RateCut.Broadcast
+#print RateCut.Possible
+#print RateCut.Payload
+#print RateCut.Framed
+#print RateCut.Graph
+#print RateCut.Graph.atMost
+#print RateCut.Board
+#print RateCut.Board.atMost
+#print RateCut.Board.integer
+#print RateCut.Fraction.Cap
+#print RateCut.Fraction.Site.fraction
+#print RateCut.Fraction.Layout
+#print Threshold.Aligned
+#print Threshold.Paint
+#print Threshold.Clear
+#print Threshold.Repair.requests
+#print RateCut.Board.interior
+#print RateCut.Goal.value
+#print RateCut.Board.universal

@@ -1,0 +1,15 @@
+# Reproduction and trust boundary
+
+Use the three commands in the [README](README.md) from this directory. The replay driver uses the Python standard library. Lean 4.34.1 and Mathlib at d13f23b723b8a846827a245b89c10fc7d3f11612 are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). The first cache retrieval requires dependency access. An already provisioned matching Mathlib environment can run the last command by supplying Lean's bin directory on PATH and the pinned packages' compiled library directories on LEAN_PATH. Avoid unrelated project directories.
+
+## Three checks with different purposes
+
+1. [verify.py](verify.py) compares the tracked content with [SHA256SUMS](SHA256SUMS), the module list with all Lean sources and the toolchain and Mathlib release with the expected revisions. It checks the shape of both reports. The inventory excludes .git, .lake, Python caches and its own checksum file. Nine deliberate changes test the checks, including a removed definition, missing proof, extra axiom, extra compiled file and altered dependency pin. The audit by itself confirms file consistency only.
+2. [scripts/lean.py](scripts/lean.py) copies the listed source files to an empty temporary directory and compiles them in order with warnings treated as errors. It rejects placeholder and unsafe declarations by a conservative source scan. The Lean kernel checks the declarations. The [statement printer](Statements.lean) displays the endpoint types and relevant definitions. The [dependency audit](DependencyAudit.lean) calls Lean's axiom collector for each named endpoint and follows dependencies through the project's modules, requiring specific intermediate results for each selected proof. The only permitted axioms are propext, Classical.choice and Quot.sound. Fresh output must match both saved reports up to whitespace. Every target must appear. There is no assumed claim of undecidability in that list.
+3. The driver runs the toolchain's leanchecker on each compiled project module separately and checks the reported module names. All work is done in a temporary tree. Matching a transcript alone does not perform this step.
+
+Expect 67 modules including the two reporting modules, 23 named roots and 20 displayed definitions or structures. A success run ends with `PASS replayed 67 modules and matched both reports`. The root counts measure coverage of explicit checks. They do not count all the mathematical claims of the article.
+
+## What is trusted
+
+The toolchain, imported libraries and their build environment are trusted. The independent replay is the Lean distribution's checker. Dependencies are not all rebuilt from source. A digest catches inconsistencies against this checkout, without authenticating its origin. The scripts are for honest reproduction. Use a fresh checkout and controlled environment for a release comparison. Reading the theorem statements against the [paper map](PROOFS.md) remains essential. A change to an intended mathematical definition may still lead to a valid formal proof about a different problem.
