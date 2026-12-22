@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from probes import probe, rank_probe
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -33,6 +34,60 @@ targets = {
     "RateCut.Graph.shift_iff",
     "RateCut.Board.universal_iff",
     "RateCut.Board.universal_low",
+    "RateCut.Frames3.Fitting.toFour",
+    "RateCut.Frames3.degree_four",
+    "RateCut.Frames3.size_four",
+    "RateCut.Fields.same",
+    "RateCut.Fields.prime",
+    "RateCut.Fields.any_iff_prime",
+    "RateCut.Fields.lower",
+    "RateCut.Fields.any_four",
+    "RateCut.Fraction.Forces.pair",
+    "RateCut.Fraction.Site.reciprocal_up",
+    "RateCut.Board.directedThree_iff",
+    "RateCut.Board.undirected_spec",
+    "RateCut.Board.undirected_up",
+    "RateCut.Board.undirected_any",
+    "RateCut.Board.at_three",
+    "RateCut.Board.joint",
+    "RateCut.Block.decoder",
+    "RateCut.Block.linear_iff",
+    "RateCut.Clones.linear_aux",
+    "RateCut.Half.linear",
+    "RateCut.Board.linear_unicast",
+    "RateCut.Board.linear_double",
+    "RateCut.Board.linear_repeat",
+    "RateCut.Board.linear_core",
+    "RateCut.Board.linear_compress",
+    "RateCut.Board.linear_prepared",
+    "RateCut.Graph.prepare_linear",
+    "RateCut.Graph.prepare_any",
+    "RateCut.Graph.transfer",
+    "RateCut.Graph.uniform",
+    "RateCut.Block.shorten",
+    "RateCut.Block.close_box",
+    "RateCut.Block.profile",
+    "RateCut.Block.limit",
+    "RateCut.Block.repair_bounds",
+    "RateCut.Block.extract_at",
+    "RateCut.Block.extract",
+    "RateCut.Board.extract_copies",
+    "RateCut.Board.extract_core",
+    "RateCut.Fraction.Site.extract_fraction",
+    "RateCut.Fraction.Layout.linear_up",
+    "RateCut.Board.family_universal",
+    "RateCut.Board.extract_symmetric",
+    "RateCut.Board.family_symmetric",
+    "RateCut.Graph.exact_linear",
+    "RateCut.Graph.Ordered.cap",
+    "RateCut.Graph.PMlow.broadcast",
+    "RateCut.Graph.PMlow.linear",
+    "RateCut.Graph.PMlow.any",
+    "RateCut.Graph.promises",
+    "RateCut.Board.family_direct",
+    "RateCut.Graph.compare_pair",
+    "RateCut.Graph.pair_upper",
+    "RateCut.Graph.threshold_pair",
 }
 
 
@@ -98,6 +153,8 @@ def main():
             audited.update(re.findall(r"^checked \d+ project constants for ([^\s,]+),", out, re.M))
         require(audited == targets, f"audit target mismatch {audited ^ targets}")
         print(f"compiled {len(modules)} modules, audited {len(audited)} endpoints", flush=True)
+        probe(lean, work, env)
+        rank_probe(lean, work, env)
         env["LEAN_NUM_THREADS"] = "1"
         for name in modules:
             out = run([checker, "-v", name], work, env)

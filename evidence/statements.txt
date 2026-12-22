@@ -48,6 +48,301 @@ RateCut.Board.universal_iff (G : RateCut.Board) {u v : ℕ} (m b : ℕ) (hb : 0 
   (hc : u.Coprime (v + 1)) : (G.universal m b u v hc).atMost (RateCut.Goal.value u v) ↔ G.atMost (↑m / ↑b)
 RateCut.Board.universal_low (G : RateCut.Board) {u v : ℕ} {r : ℝ} (m b : ℕ) (h : 2 * (v + 1) < u)
   (hc : u.Coprime (v + 1)) (p : (G.universal m b u v hc).atMost r) : RateCut.Goal.value u v ≤ r
+RateCut.Frames3.Fitting.toFour {K I N : Type} [Field K] [Fintype N] [Fintype I] [DecidableEq I] {G : RateCut.Graph}
+  (E : RateCut.Frames3.Fitting G N I K) :
+  ∃ N' I' x x_1 x_2 m,
+    0 < m ∧
+      Fintype.card I' = Fintype.card I * m ∧
+        Fintype.card N' = (3 * Fintype.card I + 3 * (Fintype.card N - 3 * Fintype.card I)) * m ∧
+          Nonempty (RateCut.Frames3.Fitting (RateCut.Frames3.four G) N' I' K)
+RateCut.Frames3.degree_four (G : RateCut.Graph) :
+  RateCut.Sym (RateCut.Frames3.four G) ∧
+    (∀ (i : (RateCut.Frames3.four G).D), ((RateCut.Frames3.four G).miss i).ncard ≤ 4) ∧
+      (∀ {K : Type} [inst : Field K],
+          RateCut.Frames3.LinearAt G K 3 → RateCut.Frames3.LinearAt (RateCut.Frames3.four G) K 3) ∧
+        (Nonempty G.D → ∀ (r : ℝ), (RateCut.Frames3.four G).atMost r → 3 ≤ r) ∧
+          ((RateCut.Frames3.four G).atMost 3 → G.atMost 3)
+RateCut.Frames3.size_four (G : RateCut.Graph) :
+  Fintype.card (RateCut.Frames3.four G).D = 200 * Fintype.card G.D + 8 * RateCut.arcs G
+RateCut.Fields.same {G : RateCut.Graph} {K L : Type} {r : ℝ} [Field K] [Field L] [Algebra K L] :
+  RateCut.Frames3.LinearAt G L r ↔ RateCut.Frames3.LinearAt G K r
+RateCut.Fields.prime {G : RateCut.Graph} {I N K : Type} [Fintype N] [Fintype I] [DecidableEq I] [Field K]
+  (A : RateCut.Frames3.Fitting G N I K) :
+  ∃ p m, ∃ (x : Fact (Nat.Prime p)), 0 < m ∧ Nonempty (RateCut.Frames3.Fitting G (N × Fin m) (I × Fin m) (ZMod p))
+RateCut.Fields.any_iff_prime {G : RateCut.Graph} {r : ℝ} : RateCut.Fields.AnyAt G r ↔ RateCut.Fields.PrimeAt G r
+RateCut.Fields.lower {G : RateCut.Graph} {K : Type} {r : ℝ} [Field K] (p : RateCut.Frames3.LinearAt G K r) : G.atMost r
+RateCut.Fields.any_four {G : RateCut.Graph} (p : RateCut.Fields.AnyAt G 3) :
+  RateCut.Fields.AnyAt (RateCut.Frames3.four G) 3
+RateCut.Fraction.Forces.pair {G : RateCut.Graph} {i j : G.D} {S T : Set G.D} (h : RateCut.Fraction.Forces G S T)
+  (hi : i ∈ S) (hj : j ∈ S) (ht : i ∈ T) (hne : i ≠ j) : i ∈ G.miss j ∨ j ∈ G.miss i
+RateCut.Fraction.Site.reciprocal_up {G : RateCut.Graph} {K : Type} [Field K] {n a : ℕ} {δ : ℝ}
+  {P : RateCut.Fraction.Cap a (n + 1) 1} (hn : 0 < n) (h : Nonempty G.D) (s : RateCut.Sym G) (hc : G.Covered (a + 2))
+  (p : RateCut.Frames3.LinearAt G K (↑a + 2 + δ)) :
+  RateCut.Frames3.LinearAt (RateCut.Fraction.Site.fraction G n P).reciprocal K
+    (RateCut.Fraction.rate a (n + 1) + δ / ↑(n + 1))
+RateCut.Board.directedThree_iff (G : RateCut.Board) (m b j : ℕ) (hb : 0 < b) :
+  (G.directedThree m b j).atMost 3 ↔ G.atMost (↑m / ↑b)
+RateCut.Board.undirected_spec (G : RateCut.Board) {u v : ℕ} (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  RateCut.Sym (G.undirected m b j u v hc) ∧
+    (∀ (r : ℝ), (G.undirected m b j u v hc).atMost r → RateCut.Goal.value u v ≤ r) ∧
+      ((G.undirected m b j u v hc).atMost (RateCut.Goal.value u v) → G.atMost (↑m / ↑b))
+RateCut.Board.undirected_up {K : Type} [Field K] {δ : ℝ} {u v : ℕ} (A : RateCut.Board) (m b j : ℕ) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) (hδ : 0 ≤ δ) (p : RateCut.Frames3.LinearAt (A.directedThree m b j) K (3 + δ)) :
+  RateCut.Frames3.LinearAt (A.undirected m b j u v hc) K (RateCut.Goal.value u v + 3 * δ)
+RateCut.Board.undirected_any {u v : ℕ} (A : RateCut.Board) (m b j : ℕ) (h : 2 * (v + 1) < u) (hc : u.Coprime (v + 1))
+  (p : RateCut.Fields.AnyAt (A.directedThree m b j) 3) :
+  RateCut.Fields.AnyAt (A.undirected m b j u v hc) (RateCut.Goal.value u v)
+RateCut.Board.at_three (A : RateCut.Board) (m b j : ℕ) :
+  have D := A.directedThree m b j;
+  have S := A.undirected m b j 3 0 ⋯;
+  S = RateCut.Frames3.four D ∧
+    RateCut.Sym S ∧
+      S.Covered 3 ∧ (∀ (i : S.D), (S.miss i).ncard ≤ 4) ∧ Fintype.card S.D = 200 * Fintype.card D.D + 8 * RateCut.arcs D
+RateCut.Board.joint (A : RateCut.Board) {u v : ℕ} (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  have D := A.directedThree m b j;
+  have S := A.undirected m b j u v hc;
+  have q := RateCut.Goal.value u v;
+  RateCut.Sym S ∧
+    (∀ {K : Type} [inst : Field K] {δ : ℝ},
+        0 ≤ δ → RateCut.Frames3.LinearAt D K (3 + δ) → RateCut.Frames3.LinearAt S K (q + 3 * δ)) ∧
+      (∀ {K : Type} [inst : Field K], RateCut.Frames3.LinearAt D K 3 → RateCut.Frames3.LinearAt S K q) ∧
+        (RateCut.Fields.AnyAt D 3 → RateCut.Fields.AnyAt S q) ∧
+          (∀ (r : ℝ), S.atMost r → q ≤ r) ∧ (S.atMost q → A.atMost (↑m / ↑b))
+RateCut.Block.decoder {K I X Y : Type} [Field K] [AddCommGroup X] [Module K X] [AddCommGroup Y] [Module K Y]
+  {G : RateCut.Game I} {F : (I → X) →ₗ[K] Y} (valid : RateCut.Valid G ⇑F) {i : I} {J : Set I} (hi : i ∉ J)
+  (hg : G i J) : ∃ D, D ∘ₗ RateCut.Block.piece i F = LinearMap.id ∧ ∀ j ∈ J, D ∘ₗ RateCut.Block.piece j F = 0
+RateCut.Block.linear_iff {K : Type} [Field K] {G : RateCut.Graph} {r : ℝ} :
+  RateCut.Block.Rate G.board.game K r ↔ RateCut.Frames3.LinearAt G K r
+RateCut.Clones.linear_aux {I K X Y : Type} [Fintype I] [Field K] [AddCommGroup X] [Module K X] [AddCommGroup Y]
+  [Module K Y] {k : ℕ} {G : RateCut.Game I} [FiniteDimensional K X] [FiniteDimensional K Y] (p : RateCut.Proper G)
+  {F : (I → X) →ₗ[K] Y} (hf : RateCut.Valid G ⇑F) (h : (k + 1) * Module.finrank K X ≤ Module.finrank K Y) :
+  ∃ U, RateCut.Valid (RateCut.Clones.game G k) ⇑U
+RateCut.Half.linear {I K : Type} [Field K] {n : ℕ} {G : RateCut.Game I} [Fintype I] {r : ℝ}
+  (fr : RateCut.Framed G (2 * (n + 2))) (p : RateCut.Block.Rate G K r) :
+  RateCut.Block.Rate (RateCut.Half.Want G n) K (1 + r / 2)
+RateCut.Board.linear_unicast {K : Type} [Field K] {r : ℝ} {A : RateCut.Board} (p : RateCut.Block.Rate A.game K r)
+  {k : ℕ} (hr : ↑k + 1 ≤ r) : RateCut.Block.Rate (A.unicast k).board.game K r
+RateCut.Board.linear_double {K : Type} [Field K] {r : ℝ} {A : RateCut.Board} (p : RateCut.Block.Rate A.game K r) {n : ℕ}
+  (hr : RateCut.Half.before n ≤ r) : RateCut.Block.Rate (A.doubleAt n).game K (1 + r / 2)
+RateCut.Board.linear_repeat {K : Type} [Field K] {r : ℝ} {A : RateCut.Board} (p : RateCut.Block.Rate A.game K r) {n : ℕ}
+  (hn : 0 < n) : RateCut.Block.Rate (A.repeatGame n).game K (↑n * r)
+RateCut.Board.linear_core {K : Type} [Field K] {δ : ℝ} {A : RateCut.Board} {m b : ℕ} (hb : 0 < b) (hδ : 0 ≤ δ)
+  (p : RateCut.Block.Rate A.game K (↑m / ↑b + δ)) : RateCut.Block.Rate (A.core m b).game K (3 + ↑b * δ)
+RateCut.Board.linear_compress {K : Type} [Field K] {δ : ℝ} {A : RateCut.Board} (j : ℕ) (hδ : 0 ≤ δ)
+  (p : RateCut.Block.Rate A.game K (3 + δ)) : RateCut.Block.Rate (A.compress j).game K (3 + δ / 2 ^ j)
+RateCut.Board.linear_prepared {K : Type} [Field K] {δ : ℝ} {A : RateCut.Board} {b m : ℕ} (j : ℕ) (hb : 0 < b)
+  (hδ : 0 ≤ δ) (p : RateCut.Block.Rate A.game K (↑m / ↑b + δ)) :
+  RateCut.Block.Rate (A.directedThree m b j).board.game K (3 + ↑b * δ / 2 ^ j)
+RateCut.Graph.prepare_linear {G : RateCut.Graph} {K : Type} [Field K] {m b : ℕ} {δ : ℝ} (j : ℕ) (hb : 0 < b)
+  (hδ : 0 ≤ δ) (p : RateCut.Frames3.LinearAt G K (↑m / ↑b + δ)) :
+  RateCut.Frames3.LinearAt (G.board.directedThree m b j) K (3 + ↑b * δ / 2 ^ j)
+RateCut.Graph.prepare_any {G : RateCut.Graph} {m b : ℕ} (j : ℕ) (hb : 0 < b) (p : RateCut.Fields.AnyAt G (↑m / ↑b)) :
+  RateCut.Fields.AnyAt (G.board.directedThree m b j) 3
+RateCut.Graph.transfer {u v : ℕ} (G : RateCut.Graph) (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  have S := G.board.undirected m b j u v hc;
+  have q := RateCut.Goal.value u v;
+  RateCut.Sym S ∧
+    (∀ {L : Type} [inst : Field L] {η : ℝ},
+        0 ≤ η → RateCut.Frames3.LinearAt G L (↑m / ↑b + η) → RateCut.Frames3.LinearAt S L (q + 3 * (↑b * η / 2 ^ j))) ∧
+      (∀ {L : Type} [inst : Field L], RateCut.Frames3.LinearAt G L (↑m / ↑b) → RateCut.Frames3.LinearAt S L q) ∧
+        (RateCut.Fields.AnyAt G (↑m / ↑b) → RateCut.Fields.AnyAt S q) ∧
+          (∀ (r : ℝ), S.atMost r → q ≤ r) ∧ (S.atMost q → G.atMost (↑m / ↑b))
+RateCut.Graph.uniform (G : RateCut.Graph) (m b : ℕ) (hb : 0 < b) {u v : ℕ} (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) {ε : ℝ} (he : 0 < ε) :
+  ∃ j,
+    0 < j ∧
+      ∀ (L : Type) [inst : Field L],
+        RateCut.Frames3.LinearAt (G.board.undirected m b j u v hc) L (RateCut.Goal.value u v + ε)
+RateCut.Block.shorten {D I K V : Type} [Field K] [AddCommGroup V] [Module K V] [Fintype D] [Fintype I]
+  [FiniteDimensional K V] (U : D → Submodule K V) (T : Set D) (ι : I → D) :
+  ∃ Y x x_1,
+    ∃ (_ : FiniteDimensional K Y),
+      ∃ W,
+        ↑(Module.finrank K Y) + RateCut.Block.dim (RateCut.Block.cols U T) =
+            RateCut.Block.dim (RateCut.Block.cols U (T ∪ Set.range ι)) ∧
+          ∀ (J : Set I),
+            RateCut.Block.dim (RateCut.Block.cols W J) + RateCut.Block.dim (RateCut.Block.cols U T) =
+              RateCut.Block.dim (RateCut.Block.cols U (T ∪ ι '' J))
+RateCut.Block.close_box {D : Type} {Ω : Type 1} (κ : Ω → Type) [(a : Ω) → Field (κ a)] [Fintype D] {r : ℝ}
+  {P : RateCut.Game D} (p : ∀ (ε : ℝ), 0 < ε → ∃ f, f.Meets P ∧ RateCut.Block.Realizes κ f.g) :
+  ∃ b, b.Meets P ∧ ∀ (η : ℝ), 0 < η → ∃ g, RateCut.Block.Realizes κ g ∧ ∀ (A : Set D), |g A - b.g A| < η
+RateCut.Block.profile {D K X Y : Type} [Field K] [Fintype D] [AddCommGroup X] [Module K X] [AddCommGroup Y] [Module K Y]
+  [FiniteDimensional K X] [FiniteDimensional K Y] {P : RateCut.Game D} {r : ℝ} (F : (D → X) →ₗ[K] Y)
+  (v : RateCut.Valid P ⇑F) (h : 0 < Module.finrank K X) (hy : ↑(Module.finrank K Y) ≤ r * ↑(Module.finrank K X)) :
+  ∃ f,
+    f.Meets P ∧
+      ∀ (A : Set D),
+        f.g A =
+          RateCut.Block.dim (RateCut.Block.cols (fun i => (RateCut.Block.piece i F).range) A) / ↑(Module.finrank K X)
+RateCut.Block.limit {D : Type} [Fintype D] {P : RateCut.Game D} {r : ℝ} {Ω : Type 1} (κ : Ω → Type)
+  [(a : Ω) → Field (κ a)] (p : RateCut.Block.Family κ P r) :
+  ∃ b, b.Meets P ∧ ∀ (η : ℝ), 0 < η → ∃ g, RateCut.Block.Realizes κ g ∧ ∀ (A : Set D), |g A - b.g A| < η
+RateCut.Block.repair_bounds {D I K V : Type} [Field K] [AddCommGroup V] [Module K V] [Fintype I] [FiniteDimensional K V]
+  {G : RateCut.Game I} {r e k δ η : ℝ} {t : ℕ} {b : RateCut.Box D r} {T : Set D} {ι : I → D} (W : I → Submodule K V)
+  (pt : 0 < t) (w : RateCut.Payload G k e ι T b) (width : ∀ (i : I), b.g (insert (ι i) T) = b.g T + e) (hη : 0 < η)
+  (small : 6 * (↑(Fintype.card (Set I)) + 1) * η ≤ δ)
+  (near : ∀ (J : Set I), |RateCut.Block.dim (RateCut.Block.cols W J) / ↑t - (b.g (T ∪ ι '' J) - b.g T)| ≤ 2 * η) :
+  (∀ (i : I), (e - δ) * ↑t ≤ ↑(Module.finrank K ↥(W i))) ∧
+    ∀ (i : I), ∑ J ∈ Threshold.Repair.requests G i, ↑(Module.finrank K ↥(W i ⊓ J.toFinset.sup W)) ≤ δ * ↑t
+RateCut.Block.extract_at {D I : Type} {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] [Fintype D] [Fintype I]
+  {P : RateCut.Game D} {G : RateCut.Game I} {r e k : ℝ} (hk : 0 ≤ k) (he : 0 < e)
+  (cert :
+    ∀ (b : RateCut.Box D r),
+      b.Meets P → ∃ ι T, RateCut.Payload G k e ι T b ∧ ∀ (i : I), b.g (insert (ι i) T) = b.g T + e)
+  (p : RateCut.Block.Family κ P r) : RateCut.Block.Family κ G k
+RateCut.Block.extract {D I : Type} {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] [Fintype D] [Fintype I]
+  {P : RateCut.Game D} {G : RateCut.Game I} {r e k : ℝ} {T : Set D} {ι : I → D} (hk : 0 ≤ k) (he : 0 < e)
+  (cert :
+    ∀ (b : RateCut.Box D r), b.Meets P → RateCut.Payload G k e ι T b ∧ ∀ (i : I), b.g (insert (ι i) T) = b.g T + e)
+  (p : RateCut.Block.Family κ P r) : RateCut.Block.Family κ G k
+RateCut.Board.extract_copies {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] {n : ℕ} {G : RateCut.Board} {r : ℝ}
+  (hn : 0 < n) (hr : 0 ≤ r) (p : RateCut.Block.Family κ (G.repeatGame n).game (↑n * r)) :
+  RateCut.Block.Family κ G.game r
+RateCut.Board.extract_core {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] (G : RateCut.Board) (m b : ℕ)
+  (hb : 0 < b) (p : RateCut.Block.Family κ (G.core m b).game 3) : RateCut.Block.Family κ G.game (↑m / ↑b)
+RateCut.Fraction.Site.extract_fraction {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] {a n : ℕ}
+  {P : RateCut.Fraction.Cap a (n + 1) 1} {G : RateCut.Graph} (hn : 0 < n) (h : Nonempty G.D)
+  (p : RateCut.Block.Family κ (RateCut.Fraction.Site.fraction G n P).board.game (RateCut.Fraction.rate a (n + 1))) :
+  RateCut.Block.Family κ G.board.game (↑a + 2)
+RateCut.Fraction.Layout.linear_up {K : Type} [Field K] {G H : RateCut.Graph} {a n : ℕ} {δ : ℝ}
+  (L : RateCut.Fraction.Layout G H.miss n) (hd : 0 ≤ δ) (p : RateCut.Block.Rate G.board.game K (↑a + 2 + δ)) :
+  RateCut.Block.Rate H.board.game K (RateCut.Fraction.rate a (n + 1) + δ)
+RateCut.Board.family_universal {u v : ℕ} {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] (G : RateCut.Board)
+  (m b : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u) (hc : u.Coprime (v + 1)) :
+  RateCut.Block.Family κ (G.universal m b u v hc).board.game (RateCut.Goal.value u v) ↔
+    RateCut.Block.Family κ G.game (↑m / ↑b)
+RateCut.Board.extract_symmetric {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] {u v : ℕ} (A : RateCut.Board)
+  (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u) (hc : u.Coprime (v + 1))
+  (p : RateCut.Block.Family κ (A.undirected m b j u v hc).board.game (RateCut.Goal.value u v)) :
+  RateCut.Block.Family κ A.game (↑m / ↑b)
+RateCut.Board.family_symmetric {u v : ℕ} {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)] (A : RateCut.Board)
+  (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u) (hc : u.Coprime (v + 1)) :
+  RateCut.Block.Family κ (A.undirected m b j u v hc).board.game (RateCut.Goal.value u v) ↔
+    RateCut.Block.Family κ A.game (↑m / ↑b)
+RateCut.Graph.exact_linear {u v : ℕ} (G : RateCut.Graph) (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  have D := G.board.universal m b u v hc;
+  have S := G.board.undirected m b j u v hc;
+  have r := ↑m / ↑b;
+  have q := RateCut.Goal.value u v;
+  G.linear_comparison D r q ∧
+    G.linear_comparison S r q ∧
+      RateCut.Sym S ∧
+        (∀ (t : ℝ), D.atMost t → q ≤ t) ∧
+          (∀ (t : ℝ), S.atMost t → q ≤ t) ∧ (D.atMost q ↔ G.atMost r) ∧ (S.atMost q → G.atMost r)
+RateCut.Graph.Ordered.cap {G : RateCut.Graph} {S : Set G.D} {r : ℝ} (p : G.Ordered S) {K : Type} [Field K]
+  (hr : RateCut.Frames3.LinearAt G K r) : ↑S.ncard ≤ r
+RateCut.Graph.PMlow.broadcast {G : RateCut.Graph} {q r : ℝ} (lo : G.PMlow q) (p : G.atMost r) : q ≤ r
+RateCut.Graph.PMlow.linear {G : RateCut.Graph} {q r : ℝ} (lo : G.PMlow q) {K : Type} [Field K]
+  (p : RateCut.Frames3.LinearAt G K r) : q ≤ r
+RateCut.Graph.PMlow.any {G : RateCut.Graph} {q r : ℝ} (lo : G.PMlow q) (p : RateCut.Fields.AnyAt G r) : q ≤ r
+RateCut.Graph.promises {G : RateCut.Graph} {u v : ℕ} (hn : Nonempty G.D) (ho : G.HasOrder 3) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  have q := RateCut.Goal.value u v;
+  have l := RateCut.Goal.part u v;
+  have H := G.directAbove u v hc;
+  have S := G.aboveTwo u v hc;
+  H.PMlow q ∧ H.HasOrder l ∧ S.PMlow q ∧ S.HasOrder l
+RateCut.Board.family_direct {u v : ℕ} (A : RateCut.Board) {Ω : Type 1} {κ : Ω → Type} [(a : Ω) → Field (κ a)]
+  (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u) (hc : u.Coprime (v + 1)) :
+  RateCut.Block.Family κ (A.directedAt m b j u v hc).board.game (RateCut.Goal.value u v) ↔
+    RateCut.Block.Family κ A.game (↑m / ↑b)
+RateCut.Graph.compare_pair {u v : ℕ} (G : RateCut.Graph) (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) :
+  G.PairResult (G.board.directedAt m b j u v hc) (G.board.undirected m b j u v hc) (↑m / ↑b) (RateCut.Goal.value u v)
+    (RateCut.Goal.part u v)
+RateCut.Graph.pair_upper {u v : ℕ} {ε : ℝ} (G : RateCut.Graph) (m b j : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) (hj : 3 * (↑b * ↑(Fintype.card G.D) / 2 ^ j) ≤ ε) (K : Type) [Field K] :
+  RateCut.Frames3.LinearAt (G.board.directedAt m b j u v hc) K (RateCut.Goal.value u v + ε) ∧
+    RateCut.Frames3.LinearAt (G.board.undirected m b j u v hc) K (RateCut.Goal.value u v + ε)
+RateCut.Graph.threshold_pair {u v : ℕ} {ε : ℝ} (G : RateCut.Graph) (m b : ℕ) (hb : 0 < b) (h : 2 * (v + 1) < u)
+  (hc : u.Coprime (v + 1)) (he : 0 < ε) :
+  ∃ j,
+    0 < j ∧
+      have H := G.board.directedAt m b j u v hc;
+      have S := G.board.undirected m b j u v hc;
+      have q := RateCut.Goal.value u v;
+      have l := RateCut.Goal.part u v;
+      G.PairResult H S (↑m / ↑b) q l ∧
+        H.Maximum l ∧
+          S.Maximum l ∧
+            ∀ (K : Type) [inst : Field K], RateCut.Frames3.LinearAt H K (q + ε) ∧ RateCut.Frames3.LinearAt S K (q + ε)
+structure RateCut.Box (I : Type) (r : ℝ) : Type
+number of parameters: 2
+fields:
+  RateCut.Box.g : Set I → ℝ
+  RateCut.Box.zero : self.g ∅ = 0
+  RateCut.Box.mono : ∀ {A B : Set I}, A ⊆ B → self.g A ≤ self.g B
+  RateCut.Box.sub : ∀ (A B : Set I), self.g (A ∪ B) + self.g (A ∩ B) ≤ self.g A + self.g B
+  RateCut.Box.add : ∀ (i : I) (A : Set I), self.g (insert i A) ≤ self.g A + 1
+  RateCut.Box.bound : self.g Set.univ ≤ r
+constructor:
+  RateCut.Box.mk {I : Type} {r : ℝ} (g : Set I → ℝ) (zero : g ∅ = 0) (mono : ∀ {A B : Set I}, A ⊆ B → g A ≤ g B)
+    (sub : ∀ (A B : Set I), g (A ∪ B) + g (A ∩ B) ≤ g A + g B) (add : ∀ (i : I) (A : Set I), g (insert i A) ≤ g A + 1)
+    (bound : g Set.univ ≤ r) : RateCut.Box I r
+def RateCut.Box.Meets : {I : Type} → {r : ℝ} → RateCut.Box I r → RateCut.Game I → Prop :=
+fun {I} {r} f G => ∀ (i : I) (J : Set I), i ∉ J → G i J → f.g (insert i J) = f.g J + 1
+def RateCut.Block.cols : {D K V : Type} →
+  [inst : Field K] →
+    [inst_1 : AddCommGroup V] → [inst_2 : Module K V] → [Fintype D] → (D → Submodule K V) → Set D → Submodule K V :=
+fun {D K V} [Field K] [AddCommGroup V] [Module K V] [Fintype D] U A => A.toFinset.sup U
+def RateCut.Block.dim : {K V : Type} →
+  [inst : Field K] → [inst_1 : AddCommGroup V] → [inst_2 : Module K V] → Submodule K V → ℝ :=
+fun {K V} [Field K] [AddCommGroup V] [Module K V] U => ↑(Module.finrank K ↥U)
+def RateCut.Block.Realizes : {D : Type} →
+  {Ω : Type 1} → (κ : Ω → Type) → [(a : Ω) → Field (κ a)] → [Fintype D] → (Set D → ℝ) → Prop :=
+fun {D} {Ω} κ [(a : Ω) → Field (κ a)] [Fintype D] g =>
+  ∃ a V x x_1,
+    ∃ (_ : FiniteDimensional (κ a) V),
+      ∃ U t, 0 < t ∧ ∀ (A : Set D), g A = RateCut.Block.dim (RateCut.Block.cols U A) / ↑t
+def RateCut.Block.Family : {D : Type} →
+  {Ω : Type 1} → (κ : Ω → Type) → [(a : Ω) → Field (κ a)] → RateCut.Game D → ℝ → Prop :=
+fun {D} {Ω} κ [(a : Ω) → Field (κ a)] P r => ∀ (ε : ℝ), 0 < ε → ∃ a, RateCut.Block.Rate P (κ a) (r + ε)
+structure RateCut.Block.Scalar : Type 1
+number of parameters: 0
+fields:
+  RateCut.Block.Scalar.carrier : Type
+  RateCut.Block.Scalar.field : Field self.carrier
+constructor:
+  RateCut.Block.Scalar.mk (carrier : Type) [field : Field carrier] : RateCut.Block.Scalar
+inductive RateCut.Graph.Ordered : (G : RateCut.Graph) → Set G.D → Prop
+number of parameters: 1
+constructors:
+RateCut.Graph.Ordered.empty : ∀ {G : RateCut.Graph}, G.Ordered ∅
+RateCut.Graph.Ordered.add : ∀ {G : RateCut.Graph} {S : Set G.D} (i : G.D),
+  S ⊆ G.miss i → G.Ordered S → G.Ordered (insert i S)
+def RateCut.Graph.HasOrder : RateCut.Graph → ℕ → Prop :=
+fun G n => ∃ S, G.Ordered S ∧ S.ncard = n
+def RateCut.Graph.Maximum : RateCut.Graph → ℕ → Prop :=
+fun G n => G.HasOrder n ∧ ∀ (S : Set G.D), G.Ordered S → S.ncard ≤ n
+def RateCut.Graph.PMlow : RateCut.Graph → ℝ → Prop :=
+fun G q => ∀ (r : ℝ) (b : RateCut.Box G.D r), b.Meets G.board.game → q ≤ r
+def RateCut.Graph.linear_comparison : RateCut.Graph → RateCut.Graph → ℝ → ℝ → Prop :=
+fun G H r q =>
+  (∀ (L : Type) [inst : Field L], RateCut.Frames3.LinearAt H L q ↔ RateCut.Frames3.LinearAt G L r) ∧
+    (RateCut.Fields.AnyAt H q ↔ RateCut.Fields.AnyAt G r) ∧ (RateCut.Fields.PrimeAt H q ↔ RateCut.Fields.PrimeAt G r)
+def RateCut.Graph.directAbove : RateCut.Graph → (u v : ℕ) → u.Coprime (v + 1) → RateCut.Graph :=
+fun G u v hc =>
+  if h : RateCut.Goal.rem u v = 0 then G.shift (RateCut.Goal.part u v - 3)
+  else
+    (RateCut.Fraction.Site.fraction (G.shift (RateCut.Goal.rem u v - 1)) v (RateCut.Fraction.penny ⋯ ⋯ ⋯)).shift
+      (RateCut.Goal.part u v - 2)
+def RateCut.Board.directedAt : RateCut.Board → ℕ → ℕ → ℕ → (u v : ℕ) → u.Coprime (v + 1) → RateCut.Graph :=
+fun A m b j u v hc => (A.directedThree m b j).directAbove u v hc
+def RateCut.Graph.PairResult : RateCut.Graph → RateCut.Graph → RateCut.Graph → ℝ → ℝ → ℕ → Prop :=
+fun G H S r q l =>
+  H.PMlow q ∧
+    S.PMlow q ∧
+      H.HasOrder l ∧
+        S.HasOrder l ∧
+          RateCut.Sym S ∧
+            G.linear_comparison H r q ∧
+              G.linear_comparison S r q ∧ (H.atMost q ↔ G.atMost r) ∧ (S.atMost q → G.atMost r)
+def RateCut.Goal.part : ℕ → ℕ → ℕ :=
+fun u v => u / (v + 1)
 def RateCut.Valid : {I Q C : Type} → RateCut.Game I → ((I → Q) → C) → Prop :=
 fun {I Q C} G F =>
   ∀ (i : I) (J : Set I),
@@ -161,3 +456,119 @@ def RateCut.Board.universal : RateCut.Board → ℕ → ℕ → (u v : ℕ) → 
 fun G m b u v hc =>
   if h : RateCut.Goal.rem u v = 0 then G.integer m b (RateCut.Goal.part u v - 3)
   else (G.interior m b ⋯ ⋯ ⋯).shift (RateCut.Goal.part u v - 2)
+def RateCut.Sym : RateCut.Graph → Prop :=
+fun G => ∀ (i j : G.D), i ∈ G.miss j → j ∈ G.miss i
+structure RateCut.Frames3.Fitting (G : RateCut.Graph) (N I K : Type) [Field K] [Fintype N] [Fintype I] [DecidableEq I] :
+  Type
+number of parameters: 8
+fields:
+  RateCut.Frames3.Fitting.col : G.D → Matrix N I K
+  RateCut.Frames3.Fitting.row : G.D → Matrix I N K
+  RateCut.Frames3.Fitting.self : ∀ (i : G.D), IsUnit (self.row i * self.col i).det
+  RateCut.Frames3.Fitting.zero : ∀ (i j : G.D), j ∈ G.miss i → self.row i * self.col j = 0
+constructor:
+  RateCut.Frames3.Fitting.mk {G : RateCut.Graph} {N I K : Type} [Field K] [Fintype N] [Fintype I] [DecidableEq I]
+    (col : G.D → Matrix N I K) (row : G.D → Matrix I N K) (self : ∀ (i : G.D), IsUnit (row i * col i).det)
+    (zero : ∀ (i j : G.D), j ∈ G.miss i → row i * col j = 0) : RateCut.Frames3.Fitting G N I K
+def RateCut.Frames3.LinearAt : RateCut.Graph → (K : Type) → [Field K] → ℝ → Prop :=
+fun G K [Field K] r =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∃ N I x x_1 x_2,
+        0 < Fintype.card I ∧
+          ↑(Fintype.card N) ≤ (r + ε) * ↑(Fintype.card I) ∧ Nonempty (RateCut.Frames3.Fitting G N I K)
+def RateCut.Fields.Within : RateCut.Graph → (K : Type) → [Field K] → ℝ → Prop :=
+fun G K [Field K] r =>
+  ∃ N I x x_1 x_2,
+    0 < Fintype.card I ∧ ↑(Fintype.card N) ≤ r * ↑(Fintype.card I) ∧ Nonempty (RateCut.Frames3.Fitting G N I K)
+def RateCut.Fields.AnyAt : RateCut.Graph → ℝ → Prop :=
+fun G r => ∀ (ε : ℝ), 0 < ε → ∃ K x, RateCut.Fields.Within G K (r + ε)
+def RateCut.Fields.PrimeAt : RateCut.Graph → ℝ → Prop :=
+fun G r => ∀ (ε : ℝ), 0 < ε → ∃ p, ∃ (x : Fact (Nat.Prime p)), RateCut.Fields.Within G (ZMod p) (r + ε)
+def RateCut.Mirror.adj : RateCut.Mirror.Label → Set RateCut.Mirror.Label :=
+fun x =>
+  match x with
+  | RateCut.Mirror.Label.u => {RateCut.Mirror.Label.c, RateCut.Mirror.Label.o false, RateCut.Mirror.Label.o true}
+  | RateCut.Mirror.Label.v => {RateCut.Mirror.Label.c, RateCut.Mirror.Label.x false, RateCut.Mirror.Label.x true}
+  | RateCut.Mirror.Label.c =>
+    {RateCut.Mirror.Label.u, RateCut.Mirror.Label.v, RateCut.Mirror.Label.y false, RateCut.Mirror.Label.y true}
+  | RateCut.Mirror.Label.x b => {RateCut.Mirror.Label.o b, RateCut.Mirror.Label.z b, RateCut.Mirror.Label.v}
+  | RateCut.Mirror.Label.o b => {RateCut.Mirror.Label.x b, RateCut.Mirror.Label.z b, RateCut.Mirror.Label.u}
+  | RateCut.Mirror.Label.y b => {RateCut.Mirror.Label.c, RateCut.Mirror.Label.y !b, RateCut.Mirror.Label.z b}
+  | RateCut.Mirror.Label.z b => {RateCut.Mirror.Label.x b, RateCut.Mirror.Label.o b, RateCut.Mirror.Label.y b}
+def RateCut.Mirror.hidden : (G : RateCut.Graph) → G.D → RateCut.Mirror.Label → Set G.D :=
+fun G i x =>
+  match x with
+  | RateCut.Mirror.Label.u => G.miss i
+  | RateCut.Mirror.Label.c => {i}
+  | RateCut.Mirror.Label.v => {i}
+  | x => ∅
+def RateCut.Mirror.miss : (G : RateCut.Graph) → RateCut.Mirror.Place G.D → Set (RateCut.Mirror.Place G.D) :=
+fun G x =>
+  match x with
+  | Sum.inl k => {p | ∃ i l, p = RateCut.Mirror.pt i l ∧ k ∈ RateCut.Mirror.hidden G i l}
+  | Sum.inr (i, l) => RateCut.Mirror.pt i '' RateCut.Mirror.adj l ∪ RateCut.Mirror.old '' RateCut.Mirror.hidden G i l
+def RateCut.Ports.line : {G : RateCut.Graph} → RateCut.Ports.Node G → Set (RateCut.Ports.At G) :=
+fun {G} k => {RateCut.Ports.m k, RateCut.Ports.m (RateCut.Ports.succ k), RateCut.Ports.l k}
+def RateCut.Ports.miss : {G : RateCut.Graph} → RateCut.Sym G → RateCut.Ports.At G → Set (RateCut.Ports.At G) :=
+fun {G} s x =>
+  match x with
+  | (k, RateCut.Ports.Label.main) => RateCut.Ports.pair k ∪ RateCut.Ports.pair (RateCut.Ports.pred k)
+  | (k, RateCut.Ports.Label.leaf) => RateCut.Ports.pair k ∪ RateCut.Ports.l '' RateCut.Ports.ext s k
+  | (k, RateCut.Ports.Label.pin b) => insert (RateCut.Ports.p k !b) (RateCut.Ports.line k)
+def RateCut.Frames3.four : RateCut.Graph → RateCut.Graph :=
+fun G => RateCut.Ports.graph ⋯
+def RateCut.arcs : RateCut.Graph → ℕ :=
+fun G => ∑ i, (G.miss i).ncard
+def RateCut.Graph.Covered : RateCut.Graph → ℕ → Prop :=
+fun G k => ∀ (i : G.D), ∃ S, i ∈ S ∧ S.ncard = k ∧ ∀ x ∈ S, ∀ y ∈ S, y ≠ x → y ∈ G.miss x
+def RateCut.Graph.reciprocal : RateCut.Graph → RateCut.Graph :=
+fun G => { D := G.D, fin := G.fin, miss := fun i => {j | j ∈ G.miss i ∨ i ∈ G.miss j}, loop := ⋯ }
+def RateCut.Fraction.Forces : (G : RateCut.Graph) → Set G.D → Set G.D → Prop :=
+fun G S T =>
+  ∀ {A B : Type} {F : (G.D → A) → B},
+    RateCut.Valid (RateCut.single G.miss) F → ∀ {x y : G.D → A}, F x = F y → RateCut.Apart S x y → ∀ i ∈ T, x i = y i
+def RateCut.Graph.aboveTwo : RateCut.Graph → (u v : ℕ) → u.Coprime (v + 1) → RateCut.Graph :=
+fun G u v hc =>
+  if h : RateCut.Goal.rem u v = 0 then G.shift (RateCut.Goal.part u v - 3)
+  else
+    (RateCut.Fraction.Site.fraction (G.shift (RateCut.Goal.rem u v - 1)) v
+            (RateCut.Fraction.penny ⋯ ⋯ ⋯)).reciprocal.shift
+      (RateCut.Goal.part u v - 2)
+def RateCut.Board.compress : RateCut.Board → ℕ → RateCut.Board :=
+fun G j => (fun H => H.isolate.doubleAt 0)^[j] G
+def RateCut.Board.directedThree : RateCut.Board → ℕ → ℕ → ℕ → RateCut.Graph :=
+fun G m b j => ((G.core m b).compress j).unicast 2
+def RateCut.Board.symmetricThree : RateCut.Board → ℕ → ℕ → ℕ → RateCut.Graph :=
+fun G m b j => RateCut.Frames3.four (G.directedThree m b j)
+def RateCut.Board.undirected : RateCut.Board → ℕ → ℕ → ℕ → (u v : ℕ) → u.Coprime (v + 1) → RateCut.Graph :=
+fun G m b j u v hc => (G.symmetricThree m b j).aboveTwo u v hc
+def RateCut.Block.Rate : {I : Type} → RateCut.Game I → (K : Type) → [Field K] → ℝ → Prop :=
+fun {I} G K [Field K] r =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∃ X Y x x_1,
+        ∃ (_ : FiniteDimensional K X),
+          ∃ x_3 x_4,
+            ∃ (_ : FiniteDimensional K Y),
+              ∃ F, 0 < Module.finrank K X ∧ RateCut.Valid G ⇑F ∧ ↑(Module.finrank K Y) ≤ (r + ε) * ↑(Module.finrank K X)
+@[irreducible] def RateCut.Board.reduce : RateCut.Board → ℕ → RateCut.Board :=
+fun G n => RateCut.Board.reduce._unary ⟨G, n⟩
+def RateCut.Board.core : RateCut.Board → ℕ → ℕ → RateCut.Board :=
+fun G a b => ((G.repeatGame b).pad 3).reduce a
+def RateCut.Board.doubleAt : RateCut.Board → ℕ → RateCut.Board :=
+fun G n =>
+  let P := (G.unicast (2 * n + 3)).board;
+  { D := RateCut.Half.Wire P.D n, fin := instFintypeOption, game := RateCut.Half.Want P.game n, ok := ⋯ }
+def RateCut.Board.unicast : RateCut.Board → ℕ → RateCut.Graph :=
+fun G k =>
+  { D := RateCut.Clones.Pos G.D k, fin := instFintypeProd G.D (Set G.D ⊕ Fin k), miss := RateCut.Clones.miss G.game k,
+    loop := ⋯ }
+def RateCut.Clones.miss : {I : Type} →
+  RateCut.Game I → (k : ℕ) → RateCut.Clones.Pos I k → Set (RateCut.Clones.Pos I k) :=
+fun {I} G k x =>
+  match x with
+  | (i, Sum.inl J) => if i ∉ J ∧ G i J then RateCut.Clones.bundle J else ∅
+  | (i, Sum.inr t) => RateCut.Clones.row i \ {RateCut.Clones.key i t}
+def RateCut.Graph.board : RateCut.Graph → RateCut.Board :=
+fun H => { D := H.D, fin := H.fin, game := RateCut.single H.miss, ok := ⋯ }

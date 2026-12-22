@@ -42,12 +42,13 @@ def digest(files):
 def audit(files, manifest):
     require(digest(files) == manifest, "inventory or hash mismatch")
     require(files["lean-toolchain"].strip() == b"leanprover/lean4:v4.34.1", "Lean release")
+    require(b'version = "2.0.0"' in files["lakefile.toml"], "release version")
     pins = json.loads(files["lake-manifest.json"])["packages"]
     require(len(pins) == 9 and all(re.fullmatch("[0-9a-f]{40}", p["rev"]) for p in pins)
             and [p["rev"] for p in pins if p["name"] == "mathlib"] == [MATHLIB], "dependency pins")
     modules = files["modules.txt"].decode().splitlines()
     names = {m.replace(".", "/") + ".lean" for m in modules}
-    require(len(names) == len(modules) == 67 and names == {p for p in files if p.endswith(".lean")},
+    require(len(names) == len(modules) == 145 and names == {p for p in files if p.endswith(".lean")},
             "module inventory")
     require(not any(p.endswith((".olean", ".ilean", ".so", ".a")) for p in files), "object file")
     rows = files["evidence/dependencies.txt"].decode().splitlines()
@@ -59,7 +60,7 @@ def audit(files, manifest):
         found = re.fullmatch(pattern, row)
         require(found, "dependency row")
         roots.append(found.group(1))
-    require(len(rows) == len(set(roots)) == 23, "root inventory")
+    require(len(rows) == len(set(roots)) == 77, "root inventory")
     for root in roots:
         require(sum(s.startswith(root + " ") for s in statements) == 1,
                 "missing or duplicate statement for " + root)
@@ -84,9 +85,54 @@ def audit(files, manifest):
         "RateCut.Board.interior",
         "RateCut.Goal.value",
         "RateCut.Board.universal",
+        "RateCut.Sym",
+        "RateCut.Frames3.Fitting",
+        "RateCut.Frames3.LinearAt",
+        "RateCut.Fields.Within",
+        "RateCut.Fields.AnyAt",
+        "RateCut.Fields.PrimeAt",
+        "RateCut.Mirror.adj",
+        "RateCut.Mirror.hidden",
+        "RateCut.Mirror.miss",
+        "RateCut.Ports.line",
+        "RateCut.Ports.miss",
+        "RateCut.Frames3.four",
+        "RateCut.arcs",
+        "RateCut.Graph.Covered",
+        "RateCut.Graph.reciprocal",
+        "RateCut.Fraction.Forces",
+        "RateCut.Graph.aboveTwo",
+        "RateCut.Board.compress",
+        "RateCut.Board.directedThree",
+        "RateCut.Board.symmetricThree",
+        "RateCut.Board.undirected",
+        "RateCut.Block.Rate",
+        "RateCut.Board.reduce",
+        "RateCut.Board.core",
+        "RateCut.Board.doubleAt",
+        "RateCut.Board.unicast",
+        "RateCut.Clones.miss",
+        "RateCut.Graph.board",
+        "RateCut.Box",
+        "RateCut.Box.Meets",
+        "RateCut.Block.cols",
+        "RateCut.Block.dim",
+        "RateCut.Block.Realizes",
+        "RateCut.Block.Family",
+        "RateCut.Block.Scalar",
+        "RateCut.Graph.Ordered",
+        "RateCut.Graph.HasOrder",
+        "RateCut.Graph.Maximum",
+        "RateCut.Graph.PMlow",
+        "RateCut.Graph.linear_comparison",
+        "RateCut.Graph.directAbove",
+        "RateCut.Board.directedAt",
+        "RateCut.Graph.PairResult",
+        "RateCut.Goal.part",
     ]
     for name in displays:
-        pattern = r"^(?:structure|def) " + re.escape(name) + r"\s"
+        attr = re.escape("@[irreducible] ") if name == "RateCut.Board.reduce" else ""
+        pattern = "^" + attr + r"(?:structure|inductive|def) " + re.escape(name) + r"\s"
         require(sum(bool(re.match(pattern, row)) for row in statements) == 1, "definition " + name)
 
 
@@ -103,6 +149,23 @@ def negative(files, manifest):
             b"RateCut.Board.invalid "), True),
         ("missing operational definition", stmt, files[stmt].replace(b"def RateCut.Valid ",
             b"def RateCut.NotValid "), True),
+        ("missing field convention", stmt, files[stmt].replace(b"def RateCut.Fields.AnyAt ",
+            b"def RateCut.Fields.FixedAt "), True),
+        ("missing symmetric endpoint", stmt, files[stmt].replace(b"RateCut.Board.joint ",
+            b"RateCut.Board.incomplete "), True),
+        ("missing input bridge", stmt, files[stmt].replace(b"RateCut.Graph.transfer ",
+            b"RateCut.Graph.conditional "), True),
+        ("missing encoder predicate", stmt, files[stmt].replace(b"def RateCut.Block.Rate ",
+            b"def RateCut.Block.Missing "), True),
+        ("missing joint promise", stmt, files[stmt].replace(b"RateCut.Graph.threshold_pair ",
+            b"RateCut.Graph.missing "), True),
+        ("missing field family", stmt, files[stmt].replace(b"def RateCut.Block.Family ",
+            b"def RateCut.Block.other "), True),
+        ("missing maximum definition", stmt, files[stmt].replace(b"def RateCut.Graph.Maximum ",
+            b"def RateCut.Graph.removed "), True),
+        ("missing linear extraction", "Threshold/RankExtract.lean", None, True),
+        ("wrong release version", "lakefile.toml",
+            files["lakefile.toml"].replace(b'2.0.0', b'0.0.0'), True),
         ("wrong toolchain", "lean-toolchain", b"leanprover/lean4:v4.34.0", True),
         ("wrong Mathlib", "lake-manifest.json",
             files["lake-manifest.json"].replace(MATHLIB.encode(), b"0" * 40), True),
@@ -135,6 +198,7 @@ def main():
         print("Saved evidence only. No proof build or kernel replay.")
         return
     require("LEAN_PATH" in os.environ, "use lake env python3 -B verify.py")
+    subprocess.run([sys.executable, "-B", "scripts/examples.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "-B", "scripts/lean.py"], cwd=ROOT, check=True)
 
 
