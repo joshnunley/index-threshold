@@ -1,6 +1,6 @@
 name = "indexThreshold"
-version = "2.0.0"
-defaultTargets = ["Threshold"]
+version = "2.1.0"
+defaultTargets = ["Threshold", "Edge", "LP", "Programs"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,12 @@ rev = "v4.34.1"
 
 [[lean_lib]]
 name = "Threshold"
+
+[[lean_lib]]
+name = "Edge"
+
+[[lean_lib]]
+name = "LP"
+
+[[lean_lib]]
+name = "Programs"

@@ -270,6 +270,127 @@ RateCut.Graph.threshold_pair {u v : ℕ} {ε : ℝ} (G : RateCut.Graph) (m b : �
         H.Maximum l ∧
           S.Maximum l ∧
             ∀ (K : Type) [inst : Field K], RateCut.Frames3.LinearAt H K (q + ε) ∧ RateCut.Frames3.LinearAt S K (q + ε)
+RateCut.Cert.Paper.operational (G : RateCut.Graph) (r : ℝ) :
+  (G.atMost r ↔ RateCut.Broadcast G.board.game r) ∧
+    (∀ (K : Type) [inst : Field K], RateCut.Frames3.LinearAt G K r ↔ RateCut.Block.Rate G.board.game K r) ∧
+      (RateCut.Fields.AnyAt G r ↔ ∀ (ε : ℝ), 0 < ε → ∃ K x, RateCut.Block.Rate G.board.game K (r + ε))
+RateCut.Cert.Paper.change_of_threshold {q : ℚ} (hq : 2 < q) :
+  ∃ F,
+    Primrec F ∧
+      ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n) (r ε : ℚ),
+        0 ≤ r →
+          0 < ε →
+            ∃ H S,
+              RateCut.Cert.Published.represents H
+                  (F ((r.num.toNat, r.den), ε.den, RateCut.Cert.Published.ordinary G e)).1 ∧
+                RateCut.Cert.Published.represents S
+                    (F ((r.num.toNat, r.den), ε.den, RateCut.Cert.Published.ordinary G e)).2 ∧
+                  RateCut.Sym S ∧
+                    ↑q ≤ RateCut.Cert.Promise.polymatroid H ∧
+                      ↑q ≤ RateCut.Cert.Promise.polymatroid S ∧
+                        (∀ (B : RateCut.Graph → ℝ → Prop),
+                            RateCut.Cert.Paper.Objectives B →
+                              (RateCut.Cert.Rates.rate B H = ↑q ↔ RateCut.Cert.Rates.rate B G ≤ ↑r)) ∧
+                          (∀ (B : RateCut.Graph → ℝ → Prop),
+                              RateCut.Cert.Strict.Linear B →
+                                (RateCut.Cert.Rates.rate B S = ↑q ↔ RateCut.Cert.Rates.rate B G ≤ ↑r)) ∧
+                            (RateCut.Cert.Rates.rate RateCut.Graph.atMost S = ↑q →
+                                RateCut.Cert.Rates.rate RateCut.Graph.atMost G ≤ ↑r) ∧
+                              RateCut.Cert.Promise.acyclicOrder H = ⌊q⌋₊ ∧
+                                RateCut.Cert.Promise.acyclicOrder S = ⌊q⌋₊ ∧
+                                  (∀ (B : RateCut.Graph → ℝ → Prop),
+                                      RateCut.Cert.Strict.Linear B →
+                                        RateCut.Cert.Rates.rate B H ≤ ↑q + ↑ε ∧ RateCut.Cert.Rates.rate B S ≤ ↑q + ↑ε) ∧
+                                    (q = 3 → ∀ (i : S.D), (S.miss i).ncard ≤ 4)
+RateCut.Cert.Paper.decidable_to_two {q : ℚ} (hq : q ≤ 2) {B : RateCut.Graph → ℝ → Prop}
+  (hB : RateCut.Cert.Paper.Objectives B) :
+  ∃ p,
+    ComputablePred p ∧
+      ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+        p (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G ≤ ↑q
+RateCut.Cert.Paper.no_separator (group : RateCut.Force.GroupTheorem) (undirected : Bool) {q : ℚ} (hq : 2 < q) {ε : ℝ}
+  (hε : 0 < ε) :
+  ¬∃ p,
+      REPred p ∧
+        ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+          RateCut.Cert.Separate.Class undirected (↑q) G →
+            RateCut.Cert.Promise.Holds G (↑q) ε →
+              ((∀ (K : Type) [inst : Field K], RateCut.Cert.Rates.rate (fun X => RateCut.Frames3.LinearAt X K) G = ↑q) →
+                  p (RateCut.Cert.Published.ordinary G e)) ∧
+                (↑q < RateCut.Cert.Rates.rate RateCut.Graph.atMost G → ¬p (RateCut.Cert.Published.ordinary G e))
+RateCut.Cert.Paper.not_enumerable (group : RateCut.Force.GroupTheorem) (undirected : Bool) {q : ℚ} (hq : 2 < q)
+  {B : RateCut.Graph → ℝ → Prop} (hB : RateCut.Cert.Paper.Objectives B) :
+  (¬∃ p,
+        REPred p ∧
+          ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+            RateCut.Cert.Separate.Class undirected (↑q) G →
+              (p (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G ≤ ↑q)) ∧
+    ¬∃ p,
+        REPred p ∧
+          ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+            RateCut.Cert.Separate.Class undirected (↑q) G →
+              (p (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G = ↑q)
+RateCut.Cert.Paper.decidable_at_three :
+  ∃ weak exactly,
+    ComputablePred weak ∧
+      ComputablePred exactly ∧
+        ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+          RateCut.Sym G →
+            (∀ (i : G.D), (G.miss i).ncard ≤ 3) →
+              ∀ (B : RateCut.Graph → ℝ → Prop),
+                RateCut.Cert.Paper.Objectives B →
+                  (weak (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G ≤ 3) ∧
+                    (exactly (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G = 3)
+RateCut.Cert.Degree.brooks {V : Type} [Fintype V] (X : SimpleGraph V) (small : ∀ (v : V), X.degree v ≤ 3)
+  (free : X.CliqueFree 4) : X.Colorable 3
+RateCut.Cert.Degree.fractional {V : Type} [Fintype V] (X : SimpleGraph V) (small : ∀ (v : V), X.degree v ≤ 3)
+  (free : X.CliqueFree 3) :
+  ∃ n w, 0 < w ∧ n < 3 * w ∧ ∃ s, (∀ (v : V), w ≤ (s v).card) ∧ ∀ (u v : V), X.Adj u v → Disjoint (s u) (s v)
+RateCut.Cert.Paper.no_optimality_test (group : RateCut.Force.GroupTheorem) {B : RateCut.Graph → ℝ → Prop}
+  (hB : RateCut.Cert.Strict.Linear B) {q : ℚ} (hq : 2 < q) {ε : ℝ} (hε : 0 < ε) :
+  ¬∃ p,
+      REPred p ∧
+        ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+          RateCut.Cert.Rates.rate RateCut.Graph.atMost G = ↑q →
+            RateCut.Cert.Promise.Holds G (↑q) ε →
+              (p (RateCut.Cert.Published.ordinary G e) ↔
+                RateCut.Cert.Rates.rate B G = RateCut.Cert.Rates.rate RateCut.Graph.atMost G)
+RateCut.Cert.Paper.strict_excess {q : ℚ} (hq : 2 < q) :
+  (∀ (B : RateCut.Graph → ℝ → Prop),
+      RateCut.Cert.Paper.Objectives B → (RateCut.Cert.Strict.Tested false q B ↔ RateCut.Cert.Strict.Uniform B)) ∧
+    ∀ (B : RateCut.Graph → ℝ → Prop),
+      RateCut.Cert.Strict.Linear B → (RateCut.Cert.Strict.Tested true q B ↔ RateCut.Cert.Strict.Uniform B)
+RateCut.Cert.Separate.at_six {Γ : Type} [Group Γ] (free : RateCut.Cert.Separate.TorsionFree Γ)
+  {A : ℕ → RateCut.Source.Instance Γ} (hard : RateCut.Source.Hard A) (ha : RateCut.Cert.DiagramCode.Input A) :
+  RateCut.Cert.Separate.Inseparable 6
+RateCut.Cert.Paper.no_separator_of_source {r : ℚ} (hr : 0 ≤ r) (source : RateCut.Cert.Separate.Inseparable ↑r)
+  (undirected : Bool) {q : ℚ} (hq : 2 < q) {ε : ℝ} (hε : 0 < ε) :
+  ¬∃ p,
+      REPred p ∧
+        ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+          RateCut.Cert.Separate.Class undirected (↑q) G →
+            RateCut.Cert.Promise.Holds G (↑q) ε →
+              ((∀ (K : Type) [inst : Field K], RateCut.Cert.Rates.rate (fun X => RateCut.Frames3.LinearAt X K) G = ↑q) →
+                  p (RateCut.Cert.Published.ordinary G e)) ∧
+                (↑q < RateCut.Cert.Rates.rate RateCut.Graph.atMost G → ¬p (RateCut.Cert.Published.ordinary G e))
+RateCut.Cert.Paper.not_enumerable_of_source {r : ℚ} (hr : 0 ≤ r) (source : RateCut.Cert.Separate.Inseparable ↑r)
+  (undirected : Bool) {q : ℚ} (hq : 2 < q) {B : RateCut.Graph → ℝ → Prop} (hB : RateCut.Cert.Paper.Objectives B) :
+  (¬∃ p,
+        REPred p ∧
+          ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+            RateCut.Cert.Separate.Class undirected (↑q) G →
+              (p (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G ≤ ↑q)) ∧
+    ¬∃ p,
+        REPred p ∧
+          ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+            RateCut.Cert.Separate.Class undirected (↑q) G →
+              (p (RateCut.Cert.Published.ordinary G e) ↔ RateCut.Cert.Rates.rate B G = ↑q)
+RateCut.Force.GroupTheorem.hard : RateCut.Force.GroupTheorem → RateCut.Force.HardGroup
+RateCut.Force.inseparable (h : RateCut.Force.HardGroup) : RateCut.Cert.Separate.Inseparable 6
+RateCut.Optima.exists_gap :
+  ∃ J,
+    (∀ (K : Type) [inst : Field K], ∃ b, 0 < b ∧ RateCut.Optima.Sends J K (16 * b) b) ∧
+      (∀ (K : Type) [inst : Field K] (a d : ℕ), RateCut.Optima.Sends J K a d → 16 * d ≤ a) ∧ J.atMost 14
 structure RateCut.Box (I : Type) (r : ℝ) : Type
 number of parameters: 2
 fields:
@@ -572,3 +693,97 @@ fun {I} G k x =>
   | (i, Sum.inr t) => RateCut.Clones.row i \ {RateCut.Clones.key i t}
 def RateCut.Graph.board : RateCut.Graph → RateCut.Board :=
 fun H => { D := H.D, fin := H.fin, game := RateCut.single H.miss, ok := ⋯ }
+def RateCut.Graph.AllLinear : RateCut.Graph → ℝ → Prop :=
+fun G r => ∀ (K : Type) [inst : Field K], RateCut.Frames3.LinearAt G K r
+def RateCut.Cert.Promise.Knows : (G : RateCut.Graph) → G.D → G.D → Prop :=
+fun G i j => i ≠ j ∧ j ∉ G.miss i
+def RateCut.Cert.Promise.Acyclic : (G : RateCut.Graph) → Set G.D → Prop :=
+fun G S => ∀ (i : G.D), ¬Relation.TransGen (fun a b => a ∈ S ∧ b ∈ S ∧ RateCut.Cert.Promise.Knows G a b) i i
+def RateCut.Cert.Promise.acyclicOrder : RateCut.Graph → ℕ :=
+fun G => sSup {k | ∃ S, RateCut.Cert.Promise.Acyclic G S ∧ S.ncard = k}
+def RateCut.Cert.Promise.polymatroid : RateCut.Graph → ℝ :=
+fun G => sInf {r | ∃ b, b.Meets G.board.game}
+def RateCut.Cert.Promise.Holds : RateCut.Graph → ℝ → ℝ → Prop :=
+fun G q ε =>
+  RateCut.Cert.Promise.acyclicOrder G = ⌊q⌋₊ ∧
+    RateCut.Cert.Promise.polymatroid G = q ∧
+      q ≤ RateCut.Cert.Rates.rate RateCut.Graph.atMost G ∧
+        ∀ (K : Type) [inst : Field K],
+          RateCut.Cert.Rates.rate RateCut.Graph.atMost G ≤
+              RateCut.Cert.Rates.rate (fun X => RateCut.Frames3.LinearAt X K) G ∧
+            RateCut.Cert.Rates.rate (fun X => RateCut.Frames3.LinearAt X K) G ≤ q + ε
+structure RateCut.Source.Hard {Γ : Type} [Group Γ] (A : ℕ → RateCut.Source.Instance Γ) : Prop
+number of parameters: 3
+fields:
+  RateCut.Source.Hard.sofic : RateCut.Source.Sofic Γ
+  RateCut.Source.Hard.equal : REPred fun i => (A i).word = 1
+  RateCut.Source.Hard.undecidable : ¬ComputablePred fun i => (A i).word = 1
+  RateCut.Source.Hard.obstruction : ∀ (i : ℕ), (A i).word = 1 → ¬(A i).D.board.atMost 6
+constructor:
+  RateCut.Source.Hard.mk {Γ : Type} [Group Γ] {A : ℕ → RateCut.Source.Instance Γ} (sofic : RateCut.Source.Sofic Γ)
+    (equal : REPred fun i => (A i).word = 1) (undecidable : ¬ComputablePred fun i => (A i).word = 1)
+    (obstruction : ∀ (i : ℕ), (A i).word = 1 → ¬(A i).D.board.atMost 6) : RateCut.Source.Hard A
+def RateCut.Cert.matrix : (G : RateCut.Graph) → {n : ℕ} → G.D ≃ Fin n → RateCut.Cert.MatrixCode :=
+fun G {n} e => (n, List.ofFn fun k => RateCut.Cert.bits e (G.miss (e.symm k)))
+def RateCut.Cert.Published.dual : RateCut.Graph → RateCut.Graph :=
+fun G => { D := G.D, fin := G.fin, miss := fun i => {j | i ≠ j ∧ j ∉ G.miss i}, loop := ⋯ }
+def RateCut.Cert.Published.ordinary : {n : ℕ} → (G : RateCut.Graph) → G.D ≃ Fin n → RateCut.Cert.MatrixCode :=
+fun {n} G e => RateCut.Cert.matrix (RateCut.Cert.Published.dual G) e
+def RateCut.Cert.Published.represents : RateCut.Graph → RateCut.Cert.MatrixCode → Prop :=
+fun G a => RateCut.Cert.Padding.numbered (RateCut.Cert.Published.dual G) a
+def RateCut.Cert.Rates.rate : (RateCut.Graph → ℝ → Prop) → RateCut.Graph → ℝ :=
+fun B G => sInf {r | B G r}
+def RateCut.Cert.Strict.Linear : (RateCut.Graph → ℝ → Prop) → Prop :=
+fun B => B = RateCut.Fields.AnyAt ∨ ∃ K x, B = fun G => RateCut.Frames3.LinearAt G K
+def RateCut.Cert.Strict.Covered : Bool → (RateCut.Graph → ℝ → Prop) → Prop :=
+fun undirected B => RateCut.Cert.Strict.Linear B ∨ undirected = false ∧ B = RateCut.Graph.atMost
+def RateCut.Cert.Strict.Tested : Bool → ℚ → (RateCut.Graph → ℝ → Prop) → Prop :=
+fun undirected q B =>
+  ∃ p,
+    REPred p ∧
+      ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+        RateCut.Cert.Separate.Class undirected (↑q) G →
+          (p (RateCut.Cert.Published.ordinary G e) ↔ ↑q < RateCut.Cert.Rates.rate B G)
+def RateCut.Cert.Strict.Uniform : (RateCut.Graph → ℝ → Prop) → Prop :=
+fun B =>
+  ∃ f,
+    Computable f ∧
+      ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n) (k : ℕ),
+        |↑(f (RateCut.Cert.Published.ordinary G e, k)).1 / ↑((f (RateCut.Cert.Published.ordinary G e, k)).2 + 1) -
+              RateCut.Cert.Rates.rate B G| ≤
+          1 / ↑(k + 1)
+def RateCut.Cert.Paper.Objectives : (RateCut.Graph → ℝ → Prop) → Prop :=
+fun B => RateCut.Cert.Strict.Covered false B
+def RateCut.Cert.Separate.Class : Bool → ℝ → RateCut.Graph → Prop :=
+fun undirected q G => undirected = true → RateCut.Sym G ∧ (q = 3 → ∀ (i : G.D), (G.miss i).ncard ≤ 4)
+def RateCut.Cert.Separate.Inseparable : ℝ → Prop :=
+fun r =>
+  ¬∃ p,
+      REPred p ∧
+        ∀ (G : RateCut.Graph) (n : ℕ) (e : G.D ≃ Fin n),
+          (G.AllLinear r → p (RateCut.Cert.Published.ordinary G e)) ∧
+            (¬G.atMost r → ¬p (RateCut.Cert.Published.ordinary G e))
+def RateCut.Cert.DiagramCode.Input : {Γ : Type} → [inst : Group Γ] → (ℕ → RateCut.Source.Instance Γ) → Prop :=
+fun {Γ} [Group Γ] A => ∃ c, Computable c ∧ ∀ (i : ℕ), RateCut.Cert.DiagramCode.Presents (c i) (A i).D
+def RateCut.Cert.Separate.TorsionFree : (Γ : Type) → [Group Γ] → Prop :=
+fun Γ [Group Γ] => ∀ (x : Γ) (m : ℕ), 0 < m → x ^ m = 1 → x = 1
+def RateCut.Force.hamming : {n : ℕ} → Equiv.Perm (Fin n) → Equiv.Perm (Fin n) → ℝ :=
+fun {n} σ τ => ↑{i | σ i ≠ τ i}.card / ↑n
+def RateCut.Force.SoficGroup : (Γ : Type) → [Group Γ] → Prop :=
+fun Γ [Group Γ] =>
+  ∀ (F : Finset Γ) (ε : ℝ),
+    0 < ε →
+      ∃ n,
+        0 < n ∧
+          ∃ θ,
+            (∀ (g h k : ↥F), ↑g * ↑h = ↑k → RateCut.Force.hamming (θ g * θ h) (θ k) < ε) ∧
+              (∀ (g : ↥F), ↑g = 1 → RateCut.Force.hamming (θ g) 1 < ε) ∧
+                ∀ (g h : ↥F), g ≠ h → 1 - ε ≤ RateCut.Force.hamming (θ g) (θ h)
+def RateCut.Force.GroupTheorem : Prop :=
+∃ n rels,
+  rels.Finite ∧
+    RateCut.Cert.Separate.TorsionFree (PresentedGroup rels) ∧
+      RateCut.Force.SoficGroup (PresentedGroup rels) ∧
+        ¬ComputablePred fun w => (PresentedGroup.mk rels) (FreeGroup.mk w) = 1
+def RateCut.Optima.Sends : RateCut.Graph → (K : Type) → [Field K] → ℕ → ℕ → Prop :=
+fun G K [Field K] a d => ∃ F, RateCut.Valid (RateCut.single G.miss) ⇑F

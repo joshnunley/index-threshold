@@ -88,6 +88,22 @@ targets = {
     "RateCut.Graph.compare_pair",
     "RateCut.Graph.pair_upper",
     "RateCut.Graph.threshold_pair",
+    "RateCut.Cert.Paper.operational",
+    "RateCut.Cert.Paper.change_of_threshold",
+    "RateCut.Cert.Paper.decidable_to_two",
+    "RateCut.Cert.Paper.no_separator",
+    "RateCut.Cert.Paper.not_enumerable",
+    "RateCut.Cert.Paper.decidable_at_three",
+    "RateCut.Cert.Degree.brooks",
+    "RateCut.Cert.Degree.fractional",
+    "RateCut.Cert.Paper.no_optimality_test",
+    "RateCut.Cert.Paper.strict_excess",
+    "RateCut.Cert.Separate.at_six",
+    "RateCut.Cert.Paper.no_separator_of_source",
+    "RateCut.Cert.Paper.not_enumerable_of_source",
+    "RateCut.Force.GroupTheorem.hard",
+    "RateCut.Force.inseparable",
+    "RateCut.Optima.exists_gap",
 }
 
 

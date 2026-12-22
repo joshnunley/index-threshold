@@ -42,13 +42,13 @@ def digest(files):
 def audit(files, manifest):
     require(digest(files) == manifest, "inventory or hash mismatch")
     require(files["lean-toolchain"].strip() == b"leanprover/lean4:v4.34.1", "Lean release")
-    require(b'version = "2.0.0"' in files["lakefile.toml"], "release version")
+    require(b'version = "2.1.0"' in files["lakefile.toml"], "release version")
     pins = json.loads(files["lake-manifest.json"])["packages"]
     require(len(pins) == 9 and all(re.fullmatch("[0-9a-f]{40}", p["rev"]) for p in pins)
             and [p["rev"] for p in pins if p["name"] == "mathlib"] == [MATHLIB], "dependency pins")
     modules = files["modules.txt"].decode().splitlines()
     names = {m.replace(".", "/") + ".lean" for m in modules}
-    require(len(names) == len(modules) == 145 and names == {p for p in files if p.endswith(".lean")},
+    require(len(names) == len(modules) == 262 and names == {p for p in files if p.endswith(".lean")},
             "module inventory")
     require(not any(p.endswith((".olean", ".ilean", ".so", ".a")) for p in files), "object file")
     rows = files["evidence/dependencies.txt"].decode().splitlines()
@@ -60,7 +60,7 @@ def audit(files, manifest):
         found = re.fullmatch(pattern, row)
         require(found, "dependency row")
         roots.append(found.group(1))
-    require(len(rows) == len(set(roots)) == 77, "root inventory")
+    require(len(rows) == len(set(roots)) == 93, "root inventory")
     for root in roots:
         require(sum(s.startswith(root + " ") for s in statements) == 1,
                 "missing or duplicate statement for " + root)
@@ -129,10 +129,35 @@ def audit(files, manifest):
         "RateCut.Board.directedAt",
         "RateCut.Graph.PairResult",
         "RateCut.Goal.part",
+        "RateCut.Graph.AllLinear",
+        "RateCut.Cert.Promise.Knows",
+        "RateCut.Cert.Promise.Acyclic",
+        "RateCut.Cert.Promise.acyclicOrder",
+        "RateCut.Cert.Promise.polymatroid",
+        "RateCut.Cert.Promise.Holds",
+        "RateCut.Source.Hard",
+        "RateCut.Cert.matrix",
+        "RateCut.Cert.Published.dual",
+        "RateCut.Cert.Published.ordinary",
+        "RateCut.Cert.Published.represents",
+        "RateCut.Cert.Rates.rate",
+        "RateCut.Cert.Strict.Linear",
+        "RateCut.Cert.Strict.Covered",
+        "RateCut.Cert.Strict.Tested",
+        "RateCut.Cert.Strict.Uniform",
+        "RateCut.Cert.Paper.Objectives",
+        "RateCut.Cert.Separate.Class",
+        "RateCut.Cert.Separate.Inseparable",
+        "RateCut.Cert.DiagramCode.Input",
+        "RateCut.Cert.Separate.TorsionFree",
+        "RateCut.Force.hamming",
+        "RateCut.Force.SoficGroup",
+        "RateCut.Force.GroupTheorem",
+        "RateCut.Optima.Sends",
     ]
     for name in displays:
         attr = re.escape("@[irreducible] ") if name == "RateCut.Board.reduce" else ""
-        pattern = "^" + attr + r"(?:structure|inductive|def) " + re.escape(name) + r"\s"
+        pattern = "^" + attr + r"(?:noncomputable )?(?:structure|inductive|def) " + re.escape(name) + r"\s"
         require(sum(bool(re.match(pattern, row)) for row in statements) == 1, "definition " + name)
 
 
@@ -163,9 +188,13 @@ def negative(files, manifest):
             b"def RateCut.Block.other "), True),
         ("missing maximum definition", stmt, files[stmt].replace(b"def RateCut.Graph.Maximum ",
             b"def RateCut.Graph.removed "), True),
+        ("missing algorithm", stmt, files[stmt].replace(b"RateCut.Cert.Paper.change_of_threshold ",
+            b"RateCut.Cert.Paper.missing "), True),
+        ("missing external input", stmt, files[stmt].replace(b"def RateCut.Force.GroupTheorem ",
+            b"def RateCut.Force.missing "), True),
         ("missing linear extraction", "Threshold/RankExtract.lean", None, True),
         ("wrong release version", "lakefile.toml",
-            files["lakefile.toml"].replace(b'2.0.0', b'0.0.0'), True),
+            files["lakefile.toml"].replace(b'2.1.0', b'0.0.0'), True),
         ("wrong toolchain", "lean-toolchain", b"leanprover/lean4:v4.34.0", True),
         ("wrong Mathlib", "lake-manifest.json",
             files["lake-manifest.json"].replace(MATHLIB.encode(), b"0" * 40), True),

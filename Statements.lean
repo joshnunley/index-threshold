@@ -2,6 +2,7 @@ import Threshold.BlockTolerance
 import Threshold.RankUniform
 import Threshold.Small
 import Threshold.Prices
+import Programs.Paper
 
 /-! Exact theorem statements and the operational definitions they use. -/
 
@@ -83,6 +84,22 @@ import Threshold.Prices
 #check RateCut.Graph.compare_pair
 #check RateCut.Graph.pair_upper
 #check RateCut.Graph.threshold_pair
+#check RateCut.Cert.Paper.operational
+#check RateCut.Cert.Paper.change_of_threshold
+#check RateCut.Cert.Paper.decidable_to_two
+#check RateCut.Cert.Paper.no_separator
+#check RateCut.Cert.Paper.not_enumerable
+#check RateCut.Cert.Paper.decidable_at_three
+#check RateCut.Cert.Degree.brooks
+#check RateCut.Cert.Degree.fractional
+#check RateCut.Cert.Paper.no_optimality_test
+#check RateCut.Cert.Paper.strict_excess
+#check RateCut.Cert.Separate.at_six
+#check RateCut.Cert.Paper.no_separator_of_source
+#check RateCut.Cert.Paper.not_enumerable_of_source
+#check RateCut.Force.GroupTheorem.hard
+#check RateCut.Force.inseparable
+#check RateCut.Optima.exists_gap
 
 #print RateCut.Box
 #print RateCut.Box.Meets
@@ -148,3 +165,28 @@ import Threshold.Prices
 #print RateCut.Board.unicast
 #print RateCut.Clones.miss
 #print RateCut.Graph.board
+#print RateCut.Graph.AllLinear
+#print RateCut.Cert.Promise.Knows
+#print RateCut.Cert.Promise.Acyclic
+#print RateCut.Cert.Promise.acyclicOrder
+#print RateCut.Cert.Promise.polymatroid
+#print RateCut.Cert.Promise.Holds
+#print RateCut.Source.Hard
+#print RateCut.Cert.matrix
+#print RateCut.Cert.Published.dual
+#print RateCut.Cert.Published.ordinary
+#print RateCut.Cert.Published.represents
+#print RateCut.Cert.Rates.rate
+#print RateCut.Cert.Strict.Linear
+#print RateCut.Cert.Strict.Covered
+#print RateCut.Cert.Strict.Tested
+#print RateCut.Cert.Strict.Uniform
+#print RateCut.Cert.Paper.Objectives
+#print RateCut.Cert.Separate.Class
+#print RateCut.Cert.Separate.Inseparable
+#print RateCut.Cert.DiagramCode.Input
+#print RateCut.Cert.Separate.TorsionFree
+#print RateCut.Force.hamming
+#print RateCut.Force.SoficGroup
+#print RateCut.Force.GroupTheorem
+#print RateCut.Optima.Sends

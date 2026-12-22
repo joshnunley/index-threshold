@@ -81,7 +81,23 @@ run_cmd do
     (``RateCut.Board.family_direct, [``RateCut.Graph.direct_down, ``RateCut.Graph.direct_upper, ``RateCut.Board.extract_core, ``RateCut.Board.linear_prepared]),
     (``RateCut.Graph.compare_pair, [``RateCut.Board.family_direct, ``RateCut.Graph.direct_iff, ``RateCut.Graph.promises, ``RateCut.Graph.exact_linear, ``RateCut.Graph.Covered.ordered, ``RateCut.Board.unicast_order]),
     (``RateCut.Graph.pair_upper, [``RateCut.Graph.transfer, ``RateCut.Graph.direct_upper, ``RateCut.Board.linear_prepared, ``RateCut.Board.linear_send]),
-    (``RateCut.Graph.threshold_pair, [``RateCut.Graph.compare_pair, ``RateCut.Graph.pair_upper, ``RateCut.Graph.floor_gap, ``RateCut.Graph.maximum_of_bound, ``RateCut.Graph.Ordered.cap, ``RateCut.Graph.promises, ``RateCut.Block.extract_at, ``RateCut.Board.extract_symmetric, ``RateCut.Fraction.Layout.linear_up, ``RateCut.Fraction.Site.extract_fraction])]
+    (``RateCut.Graph.threshold_pair, [``RateCut.Graph.compare_pair, ``RateCut.Graph.pair_upper, ``RateCut.Graph.floor_gap, ``RateCut.Graph.maximum_of_bound, ``RateCut.Graph.Ordered.cap, ``RateCut.Graph.promises, ``RateCut.Block.extract_at, ``RateCut.Board.extract_symmetric, ``RateCut.Fraction.Layout.linear_up, ``RateCut.Fraction.Site.extract_fraction]),
+    (``RateCut.Cert.Paper.operational, [``RateCut.Block.linear_iff, ``RateCut.Block.fields_iff]),
+    (``RateCut.Cert.Paper.change_of_threshold, [``RateCut.Cert.Full.build_primitive, ``RateCut.Cert.Full.build_ok, ``RateCut.Cert.Full.outcome, ``RateCut.Cert.Weave.correct, ``RateCut.Cert.Reflect.correct, ``RateCut.Cert.Above.correct, ``RateCut.Cert.Halve.lower_ok, ``RateCut.Graph.linked_spec, ``RateCut.Cert.Rates.unrestricted, ``RateCut.Cert.Rates.fixed, ``RateCut.Cert.Rates.linear]),
+    (``RateCut.Cert.Paper.decidable_to_two, [``RateCut.Cert.recognize, ``RateCut.Cert.low_correct]),
+    (``RateCut.Cert.Paper.no_separator, [``RateCut.Cert.Paper.no_separator_of_source, ``RateCut.Force.inseparable, ``RateCut.Force.GroupTheorem.hard]),
+    (``RateCut.Cert.Paper.not_enumerable, [``RateCut.Cert.Paper.not_enumerable_of_source, ``RateCut.Force.inseparable, ``RateCut.Force.GroupTheorem.hard]),
+    (``RateCut.Cert.Paper.decidable_at_three, [``RateCut.Cert.Degree.test, ``RateCut.Cert.Degree.brooks, ``RateCut.Cert.Degree.fractional, ``RateCut.Cert.clique_iff]),
+    (``RateCut.Cert.Degree.brooks, [``RateCut.Cert.Subcubic.brooks, ``RateCut.Cert.Subcubic.fill]),
+    (``RateCut.Cert.Degree.fractional, [``RateCut.Cert.Subcubic.rich, ``RateCut.Cert.Subcubic.Rest.false, ``RateCut.Cert.Subcubic.few, ``RateCut.Cert.Subcubic.brooks]),
+    (``RateCut.Cert.Paper.no_optimality_test, [``RateCut.Cert.Separate.no_optimality_test, ``RateCut.Cert.Full.change_of_threshold, ``RateCut.Optima.exists_gap, ``RateCut.Optima.attach_ok, ``RateCut.Optima.attach_primitive, ``RateCut.Force.inseparable]),
+    (``RateCut.Cert.Paper.strict_excess, [``RateCut.Cert.Strict.uniform_of_sides, ``RateCut.Cert.Strict.below_of_test, ``RateCut.Cert.Strict.below_of_uniform, ``RateCut.Cert.Words.correct, ``RateCut.Cert.Grid.correct, ``RateCut.Cert.Solid.fixed, ``RateCut.Cert.Solid.linear, ``RateCut.Cert.Semi.select]),
+    (``RateCut.Cert.Separate.at_six, [``RateCut.Cert.DiagramCode.original_ok, ``RateCut.Cert.DiagramCode.original_primitive]),
+    (``RateCut.Cert.Paper.no_separator_of_source, [``RateCut.Cert.Promise.holds, ``RateCut.Cert.Promise.ordered_iff, ``RateCut.Cert.Separate.no_separator, ``RateCut.Cert.Separate.feasible_re, ``RateCut.Cert.Full.change_of_threshold]),
+    (``RateCut.Cert.Paper.not_enumerable_of_source, [``RateCut.Cert.Separate.no_separator]),
+    (``RateCut.Force.GroupTheorem.hard, [``RateCut.Force.SoficGroup.model]),
+    (``RateCut.Force.inseparable, [``RateCut.Cert.Separate.at_six, ``RateCut.Force.obstruction, ``RateCut.Force.exists_core, ``RateCut.Force.word_problem_re, ``RateCut.Force.Core.code_primitive]),
+    (``RateCut.Optima.exists_gap, [``RateCut.Optima.evens_seven, ``RateCut.Optima.odds_seven, ``RateCut.Optima.evens_nine, ``RateCut.Optima.odds_nine, ``RateCut.Optima.product_bound, ``RateCut.Optima.atMost_pair])]
   for (root, requirements) in targets do
     let axioms ← collectAxioms root
     for ax in axioms do
@@ -97,7 +113,7 @@ run_cmd do
       seen := seen.insert n
       let some idx := env.getModuleIdxFor? n | continue
       let mod := env.header.moduleNames[idx]!
-      unless (`Threshold).isPrefixOf mod do continue
+      unless [`Threshold, `Edge, `LP, `Programs].any (·.isPrefixOf mod) do continue
       count := count + 1
       let c ← getConstInfo n
       for dep in c.getUsedConstantsAsSet do
